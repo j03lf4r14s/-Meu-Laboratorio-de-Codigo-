@@ -198,7 +198,7 @@ h1{font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:10px;le
 
 <style id="lab-modern-ui">
 :root{--bg-0:#090B0D;--surface:#171B20;--border:rgba(163,230,53,.15);--border-strong:rgba(163,230,53,.38);--text:#D1D5DB;--text-dim:#9CA3AF;--text-muted:#6B7280;--primary:#A3E635;--primary-2:#84CC16;--primary-glow:rgba(163,230,53,.22);--accent:#bef264;--success:#84CC16;--success-glow:rgba(163,230,53,.2);--radius-sm:9px;--radius-md:13px;--radius-lg:18px}
-html,body{width:100%;height:100%;min-height:100%;background:#090B0D!important;color:#D1D5DB!important}
+html,body{width:100%;height:100%;min-height:100%;background:#090B0D!important;color:#D1D5DB!important}.container{display:none!important}
 body{display:block!important;overflow:hidden!important;background:radial-gradient(ellipse 900px 650px at 80% -20%,rgba(163,230,53,.07),transparent 60%),#090B0D!important}
 #bg-canvas{display:none!important}
 body>header{display:none!important}
@@ -703,7 +703,7 @@ const samples = {
   function renderMeta(){
     $(".lab-fav").forEach(b=>{const on=favorites.includes(b.dataset.fav);b.classList.toggle("on",on);b.textContent=on?"★":"☆"});
     $("#lab-fav-count").textContent=favorites.length;
-    const saved=Array.isArray(window.savedItems)?window.savedItems.length:0;$("#lab-project-count").textContent=saved;
+    const saved=typeof savedItems!=="undefined"&&Array.isArray(savedItems)?savedItems.length:0;$("#lab-project-count").textContent=saved;
     const favBox=$("#lab-favorites-list");favBox.innerHTML="";
     const cards=$(".lab-tool-card");
     const selected=cards.filter(c=>favorites.includes(c.dataset.tool));
@@ -726,7 +726,7 @@ const samples = {
     if(legacy)legacy.click();
     document.body.classList.add("lab-workspace-open");
     recent=[view,...recent.filter(x=>x!==view)].slice(0,5);save(keys.recent,recent);renderMeta();
-    setTimeout(()=>{if(window.editor&&typeof window.editor.layout==="function")window.editor.layout()},120);
+    setTimeout(()=>{if(typeof editor!=="undefined"&&editor&&typeof editor.layout==="function")editor.layout()},120);
   }
   $(".lab-nav button").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.view)));
   $(".lab-tool-card").forEach(c=>{
@@ -747,7 +747,7 @@ const samples = {
   if(prefs.motion)document.body.classList.add("lab-reduce-motion");
   renderMeta();
   const originalUpdate=window.updateSavedBadge;
-  if(typeof originalUpdate==="function"){const old=window.updateSavedBadge;window.updateSavedBadge=function(){old();$("#lab-project-count").textContent=Array.isArray(window.savedItems)?window.savedItems.length:0}}
+  if(typeof originalUpdate==="function"){const old=window.updateSavedBadge;window.updateSavedBadge=function(){old();$("#lab-project-count").textContent=typeof savedItems!=="undefined"&&Array.isArray(savedItems)?savedItems.length:0}}
   window.labOpenView=openView;
   window.addEventListener("storage",renderMeta);
 })();
@@ -2500,20 +2500,20 @@ require(['vs/editor/editor.main'], function () {
         base: 'vs-dark', inherit: true,
         rules: [
             { token: 'comment', foreground: '5a6478', fontStyle: 'italic' },
-            { token: 'keyword', foreground: 'a855f7' },
+            { token: 'keyword', foreground: 'a3e635' },
             { token: 'string', foreground: '22c55e' },
-            { token: 'number', foreground: '00d4ff' },
+            { token: 'number', foreground: 'bef264' },
             { token: 'tag', foreground: '00d4ff' },
             { token: 'attribute.name', foreground: 'a855f7' },
             { token: 'attribute.value', foreground: '22c55e' },
         ],
         colors: {
             'editor.background': '#0d1220', 'editor.foreground': '#e4e7eb',
-            'editorLineNumber.foreground': '#3d4760', 'editorLineNumber.activeForeground': '#00d4ff',
-            'editor.selectionBackground': '#00d4ff33', 'editor.inactiveSelectionBackground': '#00d4ff1a',
-            'editorCursor.foreground': '#00d4ff', 'editor.lineHighlightBackground': '#141a2e',
-            'editorIndentGuide.background': '#1e2540', 'editorIndentGuide.activeBackground': '#00d4ff55',
-            'editorWidget.background': '#141a2e', 'editorWidget.border': '#00d4ff55',
+            'editorLineNumber.foreground': '#3d4760', 'editorLineNumber.activeForeground': '#A3E635',
+            'editor.selectionBackground': '#A3E63533', 'editor.inactiveSelectionBackground': '#A3E6351a',
+            'editorCursor.foreground': '#A3E635', 'editor.lineHighlightBackground': '#141a2e',
+            'editorIndentGuide.background': '#1e2540', 'editorIndentGuide.activeBackground': '#A3E63555',
+            'editorWidget.background': '#141a2e', 'editorWidget.border': '#A3E63555',
         }
     });
     editor = monaco.editor.create(document.getElementById('editor-container'), {
