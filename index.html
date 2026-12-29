@@ -639,6 +639,29 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
                 <button class="run-btn" id="domain-convert-btn" style="width:100%; padding:12px; font-size:1rem;">🔄 Converter Domínios</button>
             </div>
 
+            <!-- ===== DIAGNÓSTICO DE REDE: PING E TRACEROUTE ===== -->
+            <div class="qr-section" style="border-top:1px solid var(--border);padding-top:16px;margin-top:8px;">
+                <label class="qr-label" style="font-size:0.95rem;color:var(--primary);">🛰️ Diagnóstico de Rede — Ping e Traceroute</label>
+                <p style="font-size:11px;color:var(--text-muted);line-height:1.6;margin-bottom:12px;">
+                    Testes executados por uma sonda externa da rede Globalping, selecionada no Brasil. Os resultados mostram o caminho a partir dessa sonda — não representam o trajeto da sua conexão local.
+                </p>
+                <label class="qr-label" for="netdiag-target">Endereço IP ou domínio público</label>
+                <input type="text" id="netdiag-target" placeholder="Ex.: 8.8.8.8 ou google.com" autocomplete="off" spellcheck="false"
+                    style="width:100%;padding:12px;margin:6px 0 10px;background:rgba(7,11,20,0.85);color:var(--text);border:1px solid var(--border-strong);border-radius:8px;font-family:'JetBrains Mono',monospace;">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                    <select id="netdiag-type" aria-label="Tipo de diagnóstico" style="flex:1;min-width:160px;padding:12px;background:rgba(7,11,20,0.9);color:var(--text);border:1px solid var(--border-strong);border-radius:8px;">
+                        <option value="ping">📡 Ping (ICMP)</option>
+                        <option value="traceroute">🧭 Traceroute (ICMP)</option>
+                    </select>
+                    <button type="button" class="run-btn" id="netdiag-run" style="flex:1;min-width:180px;padding:12px;">▶ Executar diagnóstico</button>
+                </div>
+                <div id="netdiag-status" role="status" aria-live="polite" style="display:none;margin-top:12px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;color:var(--text-dim);font-size:12px;"></div>
+                <div id="netdiag-output" style="display:none;margin-top:12px;"></div>
+                <p style="font-size:10px;color:var(--text-muted);line-height:1.5;margin-top:10px;">
+                    O endereço informado será enviado à API pública Globalping para realizar o teste. Alvos de redes privadas/locais não são aceitos. A disponibilidade e os limites dependem do serviço externo.
+                </p>
+            </div>
+
             <!-- ===== TABELA DE SUB-REDES ===== -->
             <div class="qr-section" style="border-top:1px solid var(--border);padding-top:16px;margin-top:8px;">
                 <label class="qr-label" style="font-size:0.95rem;color:var(--primary);">📊 Tabela de Sub-redes IPv4 (CIDR)</label>
@@ -1501,6 +1524,123 @@ async function convertDomains() {
 }
 
 document.getElementById('domain-convert-btn').onclick = convertDomains;
+
+/* ==== DIAGNÓSTICO DE REDE: PING E TRACEROUTE VIA GLOBALPING ==== */
+function validateDiagnosticTarget(raw) {
+    const target = raw.trim().toLowerCase();
+    if (!target || target.length > 253 || /[\s/:?#@]/.test(target)) {
+        throw new Error('Informe somente um domínio ou endereço IP, sem http://, caminhos ou portas.');
+    }
+    const ipv4Pattern = /^(?:\d{1,3}\.){3}\d{1,3}$/;
+    if (ipv4Pattern.test(target)) {
+        const octets = target.split('.').map(Number);
+        if (octets.some(value => value < 0 || value > 255)) throw new Error('Endereço IPv4 inválido.');
+        const [a,b] = octets;
+        const blocked = a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) ||
+            (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) ||
+            (a === 100 && b >= 64 && b <= 127) || a >= 224;
+        if (blocked) throw new Error('Use um IP público. Endereços privados, locais, reservados e multicast não podem ser testados por uma sonda externa.');
+        return target;
+    }
+    const domainPattern = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+    if (!domainPattern.test(target)) throw new Error('Domínio inválido. Exemplo: google.com.');
+    return target;
+}
+
+function setNetworkDiagnosticStatus(message, isError = false) {
+    const el = document.getElementById('netdiag-status');
+    el.style.display = 'block';
+    el.style.color = isError ? '#ef4444' : 'var(--text-dim)';
+    el.textContent = message;
+}
+
+async function runNetworkDiagnostic() {
+    const button = document.getElementById('netdiag-run');
+    const output = document.getElementById('netdiag-output');
+    const targetInput = document.getElementById('netdiag-target');
+    const type = document.getElementById('netdiag-type').value;
+    let target;
+    try { target = validateDiagnosticTarget(targetInput.value); }
+    catch (error) { setNetworkDiagnosticStatus(error.message, true); output.style.display = 'none'; return; }
+
+    button.disabled = true;
+    button.textContent = '⏳ Executando...';
+    output.style.display = 'none';
+    output.innerHTML = '';
+    setNetworkDiagnosticStatus('Solicitando teste à Globalping. Aguarde enquanto a sonda no Brasil executa a medição...');
+    try {
+        const createResponse = await fetch('https://api.globalping.io/v1/measurements', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+                type,
+                target,
+                locations: [{ country: 'BR', limit: 1 }],
+                limit: 1,
+                inProgressUpdates: true,
+                timeout: 20,
+                measurementOptions: type === 'ping'
+                    ? { packets: 4, protocol: 'ICMP' }
+                    : { protocol: 'ICMP' }
+            })
+        });
+        const created = await createResponse.json().catch(() => ({}));
+        if (!createResponse.ok) {
+            const message = created.error || created.message || ('HTTP ' + createResponse.status);
+            throw new Error(createResponse.status === 429
+                ? 'Limite temporário de consultas atingido na Globalping. Aguarde e tente novamente.'
+                : 'A API recusou o teste: ' + message);
+        }
+        const measurementId = created.id;
+        if (!measurementId) throw new Error('A API não retornou o identificador da medição.');
+
+        let measurement = created;
+        let finished = measurement.status !== 'in-progress';
+        for (let attempt = 0; !finished && attempt < 70; attempt++) {
+            await new Promise(resolve => setTimeout(resolve, 650));
+            const pollResponse = await fetch('https://api.globalping.io/v1/measurements/' + encodeURIComponent(measurementId), {
+                headers: { 'Accept': 'application/json' }
+            });
+            if (!pollResponse.ok) throw new Error('Não foi possível consultar o resultado da medição (HTTP ' + pollResponse.status + ').');
+            measurement = await pollResponse.json();
+            finished = measurement.status !== 'in-progress';
+            if (!finished) setNetworkDiagnosticStatus('Teste em andamento na sonda do Brasil... (' + (attempt + 1) + '/70)');
+        }
+        if (!finished) throw new Error('O teste demorou mais que o esperado. Tente novamente mais tarde.');
+
+        const results = Array.isArray(measurement.results) ? measurement.results : [];
+        if (!results.length) throw new Error('A sonda não retornou resultados para esse destino.');
+        const resultMarkup = results.map((entry, index) => {
+            const probe = entry.probe || {};
+            const result = entry.result || {};
+            const probeLocation = [probe.city, probe.region, probe.country].filter(Boolean).join(', ') || 'Brasil (localização não informada)';
+            const raw = result.rawOutput || result.output || result.error || JSON.stringify(result, null, 2);
+            let hopsMarkup = '';
+            if (type === 'traceroute' && Array.isArray(result.hops) && result.hops.length) {
+                hopsMarkup = '<div class="net-table-wrapper" style="margin-top:10px;"><table class="net-table"><thead><tr><th>Salto</th><th>Host / IP</th><th>Latência</th></tr></thead><tbody>' +
+                    result.hops.map((hop, hopIndex) => '<tr><td>' + (hopIndex + 1) + '</td><td>' + escapeHtml(hop.host || hop.ip || '*') + '</td><td>' + escapeHtml(String(hop.rtt || hop.avg || hop.last || '—')) + '</td></tr>').join('') +
+                    '</tbody></table></div>';
+            }
+            return '<div class="qr-section" style="margin-top:10px;"><div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">Sonda ' + (index + 1) + ': ' + escapeHtml(probeLocation) + '</div>' +
+                (hopsMarkup || '<pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;background:rgba(0,0,0,.35);padding:12px;border-radius:8px;color:#9fe7b2;font:12px/1.6 JetBrains Mono,monospace;">' + escapeHtml(typeof raw === 'string' ? raw : JSON.stringify(raw, null, 2)) + '</pre>') +
+                '</div>';
+        }).join('');
+        output.innerHTML = '<div style="color:var(--success);font-size:13px;font-weight:600;margin-bottom:8px;">✓ Resultado recebido — ' +
+            (type === 'ping' ? 'Ping ICMP' : 'Traceroute ICMP') + ' para ' + escapeHtml(target) + '</div>' + resultMarkup;
+        output.style.display = 'block';
+        setNetworkDiagnosticStatus('Medição concluída. Origem do teste: sonda externa no Brasil; não é a rota da sua rede local.');
+    } catch (error) {
+        setNetworkDiagnosticStatus(error.message || 'Não foi possível concluir o diagnóstico.', true);
+    } finally {
+        button.disabled = false;
+        button.textContent = '▶ Executar diagnóstico';
+    }
+}
+
+document.getElementById('netdiag-run').addEventListener('click', runNetworkDiagnostic);
+document.getElementById('netdiag-target').addEventListener('keydown', event => {
+    if (event.key === 'Enter') runNetworkDiagnostic();
+});
 
 /* ==== LIBRARY ==== */
 function renderLibrary(filter = '') {
