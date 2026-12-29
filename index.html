@@ -3094,5 +3094,120 @@ updateSavedBadge();
 })();
 </script>
 <script id="image-base64-converter">(()=>{const $=id=>document.getElementById(id),input=$("image64-file"),drop=$("image64-drop"),choose=$("image64-choose"),preview=$("image64-preview"),meta=$("image64-meta"),result=$("image64-result"),copy=$("image64-copy"),download=$("image64-download"),clear=$("image64-clear"),status=$("image64-status");if(!input||!drop||!result)return;let data="",baseName="imagem";const size=n=>n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB",msg=(m,e=false)=>{status.textContent=m;status.style.color=e?"#fca5a5":"var(--success)"};function convert(file){if(!file)return;if(!file.type||!file.type.startsWith("image/")){msg("Selecione um arquivo de imagem válido.",true);return}const reader=new FileReader();msg("Convertendo imagem...");reader.onload=()=>{if(typeof reader.result!=="string"){msg("Não foi possível ler a imagem.",true);return}data=reader.result;baseName=(file.name||"imagem").replace(/\.[^.]+$/,"")||"imagem";result.value=data;preview.src=data;preview.style.display="block";meta.textContent="Arquivo: "+file.name+" • Formato: "+file.type+" • Tamanho: "+size(file.size)+" • Base64: "+size(data.length);[copy,download,clear].forEach(b=>b.disabled=false);msg("Conversão concluída. Código pronto para copiar ou baixar.")};reader.onerror=()=>msg("Erro ao ler o arquivo. Tente outra imagem.",true);reader.readAsDataURL(file)}function reset(){data="";baseName="imagem";input.value="";result.value="";preview.removeAttribute("src");preview.style.display="none";meta.textContent="Nenhuma imagem selecionada.";[copy,download,clear].forEach(b=>b.disabled=true);msg("")}choose.addEventListener("click",e=>{e.stopPropagation();input.click()});drop.addEventListener("click",e=>{if(e.target!==choose)input.click()});drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();input.click()}});input.addEventListener("change",()=>convert(input.files&&input.files[0]));["dragenter","dragover"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add("dragover")}));["dragleave","drop"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove("dragover")}));drop.addEventListener("drop",e=>convert(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]));copy.addEventListener("click",async()=>{if(!data)return;try{await navigator.clipboard.writeText(data);msg("Base64 copiado.")}catch(e){result.focus();result.select();try{const ok=document.execCommand("copy");msg(ok?"Base64 copiado.":"Não foi possível copiar automaticamente.",!ok)}catch(err){msg("Selecione o texto e copie manualmente.",true)}}});download.addEventListener("click",()=>{if(!data)return;const url=URL.createObjectURL(new Blob([data],{type:"text/plain;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download=baseName+"-base64.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});clear.addEventListener("click",reset)})();</script>
+<script src="https://cdn.jsdelivr.net/npm/terser@5.31.0/dist/bundle.min.js"></script>
+<script id="devtools-controller">
+(function(){
+ const $=id=>document.getElementById(id);
+ const setStatus=(id,msg,bad)=>{const e=$(id);e.textContent=msg;e.style.color=bad?"var(--danger)":"var(--success)";};
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ document.querySelectorAll("[data-devtab]").forEach(btn=>btn.addEventListener("click",()=>{
+  document.querySelectorAll("[data-devtab]").forEach(x=>x.classList.toggle("active",x===btn));
+  document.querySelectorAll("[data-devpanel]").forEach(x=>x.classList.toggle("active",x.dataset.devpanel===btn.dataset.devtab));
+ }));
+ $("dev-format-btn").addEventListener("click",()=>{
+  const lang=$("dev-format-language").value,src=$("dev-format-input").value;
+  try{
+   let result;
+   if(lang==="json")result=JSON.stringify(JSON.parse(src),null,2);
+   else if(lang==="html"&&window.html_beautify)result=window.html_beautify(src,{indent_size:2});
+   else if(lang==="css"&&window.css_beautify)result=window.css_beautify(src,{indent_size:2});
+   else if(lang==="js"&&window.js_beautify)result=window.js_beautify(src,{indent_size:2});
+   else throw new Error("Biblioteca de formatação indisponível. Verifique sua conexão.");
+   $("dev-format-output").value=result;setStatus("dev-format-status","Código formatado com sucesso.");
+  }catch(e){$("dev-format-output").value="";setStatus("dev-format-status",e.message,true);}
+ });
+ $("dev-minify-btn").addEventListener("click",async()=>{
+  const lang=$("dev-format-language").value,src=$("dev-format-input").value;
+  try{
+   let result;
+   if(lang==="json")result=JSON.stringify(JSON.parse(src));
+   else if(lang==="html")result=src.replace(/<!--[\s\S]*?-->/g,"").replace(/>\s+</g,"><").trim();
+   else if(lang==="css")result=src.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\s*([{}:;,])\s*/g,"$1").replace(/\s+/g," ").trim();
+   else if(lang==="js"&&window.Terser){const min=await window.Terser.minify(src);if(min.error)throw min.error;result=min.code;}
+   else throw new Error(lang==="js"?"Minificador JavaScript indisponível. Verifique a conexão e tente novamente.":"Formato não suportado.");
+   $("dev-format-output").value=result;setStatus("dev-format-status","Minificação concluída.");
+  }catch(e){setStatus("dev-format-status",e.message,true);}
+ });
+ async function copy(source,target){try{await navigator.clipboard.writeText($(source).value);setStatus(target,"Resultado copiado.");}catch(e){$(source).focus();$(source).select();setStatus(target,"Selecione o texto e use Ctrl+C.");}}
+ $("dev-format-copy").addEventListener("click",()=>copy("dev-format-output","dev-format-status"));
+ $("dev-data-copy").addEventListener("click",()=>copy("dev-data-output","dev-data-status"));
+ function parseCSV(text){
+  const rows=[];let row=[],field="",quoted=false;
+  for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];
+   if(quoted){if(ch==='"'&&next==='"'){field+='"';i++;}else if(ch==='"')quoted=false;else field+=ch;}
+   else if(ch==='"'&&field==="")quoted=true;
+   else if(ch===","){row.push(field);field="";}
+   else if(ch==="\n"){row.push(field);rows.push(row);row=[];field="";}
+   else if(ch!=="\r")field+=ch;
+  }
+  if(quoted)throw new Error("CSV inválido: aspas sem fechamento.");
+  if(field!==""||row.length){row.push(field);rows.push(row);}
+  return rows;
+ }
+ function jsonToCSV(data){
+  if(!Array.isArray(data)||!data.length||typeof data[0]!=="object"||data[0]===null)throw new Error("Para JSON → CSV, informe uma lista de objetos.");
+  const keys=[...new Set(data.flatMap(o=>Object.keys(o)))];
+  const cell=v=>{const s=typeof v==="object"&&v!==null?JSON.stringify(v):String(v??"");return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+  return [keys.map(cell).join(","),...data.map(o=>keys.map(k=>cell(o[k])).join(","))].join("\n");
+ }
+ function csvToJSON(src){
+  const rows=parseCSV(src);if(!rows.length)throw new Error("CSV vazio.");
+  const headers=rows.shift();if(new Set(headers).size!==headers.length)throw new Error("CSV possui cabeçalhos repetidos.");
+  return rows.filter(r=>r.some(x=>x!=="")).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])));
+ }
+ function xmlNode(node){
+  const children=[...node.children];if(!children.length)return node.textContent;
+  const obj={};children.forEach(ch=>{const v=xmlNode(ch);if(Object.prototype.hasOwnProperty.call(obj,ch.tagName)){if(!Array.isArray(obj[ch.tagName]))obj[ch.tagName]=[obj[ch.tagName]];obj[ch.tagName].push(v);}else obj[ch.tagName]=v;});return obj;
+ }
+ function jsonXML(value,tag){
+  if(Array.isArray(value))return value.map(v=>jsonXML(v,tag)).join("");
+  if(value!==null&&typeof value==="object")return Object.entries(value).map(([k,v])=>jsonXML(v,k)).join("");
+  return "<"+tag+">"+esc(value??"")+"</"+tag+">";
+ }
+ $("dev-data-run").addEventListener("click",()=>{
+  const mode=$("dev-data-mode").value,src=$("dev-data-input").value.trim();
+  try{
+   if(!src)throw new Error("Insira os dados para executar a operação.");
+   let result;
+   if(mode==="json-validate")result=JSON.stringify(JSON.parse(src),null,2);
+   else if(mode==="json-csv")result=jsonToCSV(JSON.parse(src));
+   else if(mode==="csv-json")result=JSON.stringify(csvToJSON(src),null,2);
+   else if(mode==="xml-validate"){
+    const doc=new DOMParser().parseFromString(src,"application/xml"),err=doc.querySelector("parsererror");
+    if(err)throw new Error("XML inválido: "+err.textContent.slice(0,200));
+    result=new XMLSerializer().serializeToString(doc).replace(/></g,">\n<");
+   }else if(mode==="json-xml"){
+    const data=JSON.parse(src);if(data===null||typeof data!=="object"||Array.isArray(data))throw new Error("JSON → XML exige um objeto JSON na raiz.");
+    result='<?xml version="1.0" encoding="UTF-8"?>\n<root>'+jsonXML(data,"item")+'</root>';
+   }else if(mode==="xml-json"){
+    const doc=new DOMParser().parseFromString(src,"application/xml"),err=doc.querySelector("parsererror");
+    if(err)throw new Error("XML inválido: "+err.textContent.slice(0,200));
+    result=JSON.stringify({[doc.documentElement.tagName]:xmlNode(doc.documentElement)},null,2);
+   }
+   $("dev-data-output").value=result;setStatus("dev-data-status","Operação concluída com sucesso.");
+  }catch(e){$("dev-data-output").value="";setStatus("dev-data-status",e.message,true);}
+ });
+ $("dev-diff-run").addEventListener("click",()=>{
+  const a=$("dev-diff-a").value.split("\n"),b=$("dev-diff-b").value.split("\n"),out=$("dev-diff-result");out.replaceChildren();
+  let changes=0;for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i]===b[i])continue;changes++;
+   if(a[i]!==undefined){const old=document.createElement("div");old.className="dev-diff-removed";old.textContent="- "+a[i];out.append(old);}
+   if(b[i]!==undefined){const neu=document.createElement("div");neu.className="dev-diff-added";neu.textContent="+ "+b[i];out.append(neu);}
+  }
+  if(!changes)out.textContent="Nenhuma diferença encontrada.";
+  else{const note=document.createElement("div");note.textContent=changes+" posição(ões) de linha diferente(s). Comparação simples linha a linha.";out.prepend(note);}
+ });
+ $("dev-regex-run").addEventListener("click",()=>{
+  const out=$("dev-regex-result");out.replaceChildren();
+  try{
+   const pattern=$("dev-regex-pattern").value,flags=$("dev-regex-flags").value,src=$("dev-regex-text").value;
+   if(!pattern)throw new Error("Informe uma expressão regular.");
+   const re=new RegExp(pattern,flags.includes("g")?flags:flags+"g"),matches=[...src.matchAll(re)];
+   const summary=document.createElement("div");summary.textContent=matches.length+" ocorrência(s) encontrada(s).";out.append(summary);
+   matches.slice(0,500).forEach((m,i)=>{const row=document.createElement("div");row.textContent=(i+1)+". "+JSON.stringify(m[0])+" — posição "+m.index;out.append(row);});
+   if(matches.length>500){const note=document.createElement("div");note.textContent="Exibindo as primeiras 500 ocorrências.";out.append(note);}
+  }catch(e){out.textContent="Erro: "+e.message;}
+ });
+})();
+</script>
 </body>
 </html>
