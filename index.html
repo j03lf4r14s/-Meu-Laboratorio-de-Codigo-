@@ -384,6 +384,7 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
  body.lab-active-html .lab-workspace-open .container{gap:10px!important}
 }
 </style>
+<style>#imagebase64-container{display:none;flex:1;flex-direction:column;gap:18px;overflow-y:auto;padding:22px;min-height:0}#imagebase64-container.active{display:flex}body.lab-imagebase64-active .output-pane{display:none!important}body.lab-imagebase64-active .editor-pane{flex:1 1 100%!important;width:100%!important;max-width:none!important}.image64-heading h2{font-size:1.2rem;color:var(--text);margin-bottom:6px}.image64-heading p{font-size:.86rem;color:var(--text-dim);line-height:1.5}.image64-drop{border:2px dashed rgba(0,212,255,.38);border-radius:14px;background:rgba(7,11,20,.42);padding:30px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer}.image64-drop:hover,.image64-drop.dragover{border-color:var(--primary);background:rgba(0,212,255,.08)}.image64-drop .drop-icon{font-size:2.3rem}.image64-drop strong{color:var(--text);font-size:.95rem}.image64-drop span,.image64-meta{color:var(--text-dim);font-size:.78rem;line-height:1.6;overflow-wrap:anywhere}.image64-preview{display:none;max-width:100%;max-height:280px;object-fit:contain;border-radius:10px;background:#080b12;border:1px solid var(--border);padding:8px}.image64-output{display:flex;flex-direction:column;gap:9px}.image64-output textarea{width:100%;min-height:180px;resize:vertical;padding:12px;border:1px solid var(--border);border-radius:9px;background:#080b12;color:#b8f7ff;font:.76rem/1.5 'JetBrains Mono',monospace}.image64-actions{display:flex;gap:8px;flex-wrap:wrap}.image64-status{font-size:.8rem;color:var(--success);min-height:18px}@media(max-width:700px){#imagebase64-container{padding:14px}.image64-actions button{flex:1}}</style>
 </head>
 <body>
 
@@ -399,7 +400,8 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
     <button data-view="python"><span class="lab-nav-icon">🐍</span>Editor Python</button>
     <button data-view="generator"><span class="lab-nav-icon">✧</span>Geradores</button>
     <button data-view="network"><span class="lab-nav-icon">⌁</span>Redes e IP</button>
-    <button data-view="qr"><span class="lab-nav-icon">▦</span>Conversores e QR Code</button>
+    <button data-view="imagebase64"><span class="lab-nav-icon">▧</span>Imagem para Base64</button>
+    <button data-view="qr"><span class="lab-nav-icon">▦</span>QR Code</button>
     <div class="lab-nav-label">ORGANIZAÇÃO</div>
     <button data-view="library"><span class="lab-nav-icon">▤</span>Meus projetos</button>
     <button data-view="settings"><span class="lab-nav-icon">⚙</span>Configurações</button>
@@ -416,7 +418,7 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
 <section class="lab-dashboard" id="lab-dashboard">
   <div class="lab-welcome"><div><div class="lab-eyebrow">CENTRAL DE DESENVOLVIMENTO</div><h2>Bem-vindo ao seu laboratório.</h2><p>Suas ferramentas de programação, redes e produtividade em um só lugar.</p></div><div class="lab-date" id="lab-date"></div></div>
   <div class="lab-summary">
-    <div class="lab-stat"><div class="k">ÁREAS DE FERRAMENTAS</div><strong>6</strong><small>disponíveis</small></div>
+    <div class="lab-stat"><div class="k">ÁREAS DE FERRAMENTAS</div><strong>7</strong><small>disponíveis</small></div>
     <div class="lab-stat"><div class="k">CÓDIGOS SALVOS</div><strong id="lab-project-count">0</strong><small>no dispositivo</small></div>
     <div class="lab-stat"><div class="k">FERRAMENTAS FAVORITAS</div><strong id="lab-fav-count">0</strong><small>acesso rápido</small></div>
   </div>
@@ -428,7 +430,8 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
     <button class="lab-tool-card" data-tool="python" data-title="Editor Python" data-desc="Escreva e execute scripts Python no navegador."><span class="tool-icon">🐍</span><strong>Editor Python</strong><small>Crie e execute seus scripts diretamente no navegador.</small><span class="lab-chip">PROGRAMAÇÃO</span><span class="lab-fav" data-fav="python" role="button" aria-label="Favoritar">☆</span></button>
     <button class="lab-tool-card" data-tool="generator" data-title="Geradores de código" data-desc="Elementos HTML, formulários, estruturas e utilitários."><span class="tool-icon">✧</span><strong>Geradores</strong><small>Biblioteca de elementos e exemplos prontos para usar.</small><span class="lab-chip">GERADORES</span><span class="lab-fav" data-fav="generator" role="button" aria-label="Favoritar">☆</span></button>
     <button class="lab-tool-card" data-tool="network" data-title="Analisador de redes IP" data-desc="IPv4, CIDR, máscara e informações de sub-rede."><span class="tool-icon">⌁</span><strong>Redes e IP</strong><small>Análise IPv4, CIDR e cálculo de sub-redes.</small><span class="lab-chip">REDES</span><span class="lab-fav" data-fav="network" role="button" aria-label="Favoritar">☆</span></button>
-    <button class="lab-tool-card" data-tool="qr" data-title="Conversores e QR Code" data-desc="QR Code e conversões de imagem e Base64."><span class="tool-icon">▦</span><strong>Conversores e QR Code</strong><small>Gere QR Codes e acesse conversores disponíveis.</small><span class="lab-chip">CONVERSORES</span><span class="lab-fav" data-fav="qr" role="button" aria-label="Favoritar">☆</span></button>
+    <button class="lab-tool-card" data-tool="imagebase64" data-title="Imagem para Base64" data-desc="Envie uma imagem e converta para código Base64."><span class="tool-icon">🖼️</span><strong>Imagem para Base64</strong><small>Converta imagens em código Base64 no navegador.</small><span class="lab-chip">CONVERSOR</span><span class="lab-fav" data-fav="imagebase64" role="button" aria-label="Favoritar">☆</span></button>
+    <button class="lab-tool-card" data-tool="qr" data-title="QR Code" data-desc="Gere e personalize códigos QR."><span class="tool-icon">▦</span><strong>QR Code</strong><small>Crie QR Codes personalizados.</small><span class="lab-chip">UTILITÁRIO</span><span class="lab-fav" data-fav="qr" role="button" aria-label="Favoritar">☆</span></button>
     <button class="lab-tool-card" data-tool="library" data-title="Meus projetos" data-desc="Consulte, pesquise, importe e exporte códigos salvos."><span class="tool-icon">▤</span><strong>Meus projetos</strong><small>Biblioteca de códigos armazenados neste dispositivo.</small><span class="lab-chip">PROJETOS</span><span class="lab-fav" data-fav="library" role="button" aria-label="Favoritar">☆</span></button>
   </div>
   <div class="lab-lower-grid">
@@ -452,6 +455,7 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
         <button class="lang-btn active" data-lang="html">HTML</button>
         <button class="lang-btn" data-lang="python">Python</button>
         <button class="lang-btn" data-lang="generator">🎨 Gerador</button>
+        <button class="lang-btn" data-lang="imagebase64">🖼️ Imagem Base64</button>
         <button class="lang-btn" data-lang="qr">📱 QR Code</button>
         <button class="lang-btn" data-lang="network">🌐 Redes</button>
         <button class="lang-btn" data-lang="library">💾 Salvos</button>
@@ -601,6 +605,7 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
             </div>
         </div>
 
+<div id="imagebase64-container"><div class="image64-heading"><h2>🖼️ Conversor de Imagem para Base64</h2><p>Selecione ou arraste uma imagem. A conversão acontece localmente no navegador, sem enviar o arquivo para um servidor.</p></div><input type="file" id="image64-file" accept="image/*" hidden><div class="image64-drop" id="image64-drop" role="button" tabindex="0" aria-label="Selecionar imagem"><div class="drop-icon">📤</div><strong>Arraste sua imagem para cá</strong><span>ou clique para escolher • PNG, JPG, GIF, WebP, SVG e outros formatos</span><button type="button" class="run-btn" id="image64-choose">Selecionar imagem</button></div><div class="image64-meta" id="image64-meta">Nenhuma imagem selecionada.</div><img class="image64-preview" id="image64-preview" alt="Pré-visualização da imagem selecionada"><div class="image64-output"><label class="qr-label" for="image64-result">Código Base64 (Data URL)</label><textarea id="image64-result" rows="8" readonly placeholder="O código Base64 aparecerá aqui após selecionar uma imagem."></textarea><div class="image64-actions"><button type="button" class="run-btn" id="image64-copy" disabled>📋 Copiar Base64</button><button type="button" class="secondary-btn" id="image64-download" disabled>⬇️ Baixar .TXT</button><button type="button" class="danger-btn" id="image64-clear" disabled>🗑️ Limpar</button></div><div class="image64-status" id="image64-status" role="status" aria-live="polite"></div></div></div>
         <!-- ===== REDES (NOVA ABA) ===== -->
         <div id="network-container">
             <div class="gen-header">
@@ -2685,6 +2690,7 @@ function switchMode(lang) {
     const libEl = document.getElementById('library-container');
     const qrEl = document.getElementById('qr-container');
     const netEl = document.getElementById('network-container');
+    const image64El = document.getElementById('imagebase64-container');
     const iframe = document.getElementById('output');
     const con = document.getElementById('console-output');
     const qrOut = document.getElementById('qr-output');
@@ -2703,6 +2709,8 @@ function switchMode(lang) {
     libEl.classList.remove('active');
     qrEl.classList.remove('active');
     netEl.classList.remove('active');
+    image64El.classList.remove('active');
+    document.body.classList.remove('lab-imagebase64-active');
     
     iframe.style.display = 'none';
     con.style.display = 'none';
@@ -2716,6 +2724,7 @@ function switchMode(lang) {
         libEl.classList.add('active'); title.textContent = 'Códigos Salvos'; outputTitle.textContent = 'Resultado';
         iframe.style.display = 'block'; renderLibrary(document.getElementById('library-search').value); return;
     }
+    if (lang === 'imagebase64') { image64El.classList.add('active'); document.body.classList.add('lab-imagebase64-active'); title.textContent='🖼️ Imagem para Base64'; outputTitle.textContent='Conversão local'; return; }
     if (lang === 'qr') {
         qrEl.classList.add('active'); title.textContent = '📱 Gerador de QR Code'; outputTitle.textContent = '📱 QR Code';
         qrOut.classList.add('active'); generateQR(); return;
@@ -2758,7 +2767,7 @@ updateSavedBadge();
 <script id="lab-modern-controller">
 (function(){
   const q=s=>document.querySelector(s), qa=s=>Array.from(document.querySelectorAll(s));
-  const names={home:"Visão geral",html:"Editor HTML",python:"Editor Python",generator:"Geradores",network:"Redes e IP",qr:"Conversores e QR Code",library:"Meus projetos",settings:"Configurações"};
+  const names={home:"Visão geral",html:"Editor HTML",python:"Editor Python",generator:"Geradores",network:"Redes e IP",imagebase64:"Imagem para Base64",qr:"QR Code",library:"Meus projetos",settings:"Configurações"};
   const keys={favorites:"lab_ui_favorites_v1",recent:"lab_ui_recent_v1",prefs:"lab_ui_prefs_v1"};
   const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}};
   let favorites=read(keys.favorites,[]),recent=read(keys.recent,[]),prefs=read(keys.prefs,{});
@@ -2945,5 +2954,6 @@ updateSavedBadge();
   }
 })();
 </script>
+<script id="image-base64-converter">(()=>{const $=id=>document.getElementById(id),input=$("image64-file"),drop=$("image64-drop"),choose=$("image64-choose"),preview=$("image64-preview"),meta=$("image64-meta"),result=$("image64-result"),copy=$("image64-copy"),download=$("image64-download"),clear=$("image64-clear"),status=$("image64-status");if(!input||!drop||!result)return;let data="",baseName="imagem";const size=n=>n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB",msg=(m,e=false)=>{status.textContent=m;status.style.color=e?"#fca5a5":"var(--success)"};function convert(file){if(!file)return;if(!file.type||!file.type.startsWith("image/")){msg("Selecione um arquivo de imagem válido.",true);return}const reader=new FileReader();msg("Convertendo imagem...");reader.onload=()=>{if(typeof reader.result!=="string"){msg("Não foi possível ler a imagem.",true);return}data=reader.result;baseName=(file.name||"imagem").replace(/\.[^.]+$/,"")||"imagem";result.value=data;preview.src=data;preview.style.display="block";meta.textContent="Arquivo: "+file.name+" • Formato: "+file.type+" • Tamanho: "+size(file.size)+" • Base64: "+size(data.length);[copy,download,clear].forEach(b=>b.disabled=false);msg("Conversão concluída. Código pronto para copiar ou baixar.")};reader.onerror=()=>msg("Erro ao ler o arquivo. Tente outra imagem.",true);reader.readAsDataURL(file)}function reset(){data="";baseName="imagem";input.value="";result.value="";preview.removeAttribute("src");preview.style.display="none";meta.textContent="Nenhuma imagem selecionada.";[copy,download,clear].forEach(b=>b.disabled=true);msg("")}choose.addEventListener("click",e=>{e.stopPropagation();input.click()});drop.addEventListener("click",e=>{if(e.target!==choose)input.click()});drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();input.click()}});input.addEventListener("change",()=>convert(input.files&&input.files[0]));["dragenter","dragover"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add("dragover")}));["dragleave","drop"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove("dragover")}));drop.addEventListener("drop",e=>convert(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]));copy.addEventListener("click",async()=>{if(!data)return;try{await navigator.clipboard.writeText(data);msg("Base64 copiado.")}catch(e){result.focus();result.select();try{const ok=document.execCommand("copy");msg(ok?"Base64 copiado.":"Não foi possível copiar automaticamente.",!ok)}catch(err){msg("Selecione o texto e copie manualmente.",true)}}});download.addEventListener("click",()=>{if(!data)return;const url=URL.createObjectURL(new Blob([data],{type:"text/plain;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download=baseName+"-base64.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});clear.addEventListener("click",reset)})();</script>
 </body>
 </html>
