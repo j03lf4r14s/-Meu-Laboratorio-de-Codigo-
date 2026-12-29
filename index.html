@@ -383,7 +383,7 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
  body.lab-active-html .lab-workspace-open .editor-pane,body.lab-active-html .lab-workspace-open .output-pane{width:100%!important;flex:1 0 auto!important}
  body.lab-active-html .lab-workspace-open .container{gap:10px!important}
 }
-#advanced-container{display:none;flex:1;flex-direction:column;overflow-y:auto;padding:18px;gap:12px;min-height:0}#advanced-container.active{display:flex}.adv-heading h2{font-size:1.15rem;margin-bottom:5px}.adv-heading p,.adv-note{font-size:12px;color:var(--text-dim);line-height:1.55}.adv-note{padding:10px;border:1px solid rgba(163,230,53,.2);border-radius:8px;background:rgba(163,230,53,.05)}.adv-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.adv-row select{flex:1;min-width:180px;padding:10px;border:1px solid var(--border-strong);border-radius:8px;background:#080d14;color:var(--text)}.adv-label,.adv-status{font-size:12px;color:var(--text-dim)}#advanced-container textarea{width:100%;min-height:150px;resize:vertical;padding:12px;border:1px solid var(--border);border-radius:8px;background:#080d14;color:#c8f7a0;font:12px/1.55 'JetBrains Mono',monospace}#advanced-container textarea:focus,#advanced-container select:focus{border-color:var(--primary);outline:none}.adv-status{min-height:20px}@media(max-width:650px){#advanced-container{padding:12px}.adv-row button{flex:1}}</style>
+</style>
 <style>#imagebase64-container{display:none;flex:1;flex-direction:column;gap:18px;overflow-y:auto;padding:22px;min-height:0}#imagebase64-container.active{display:flex}body.lab-imagebase64-active .output-pane{display:none!important}body.lab-imagebase64-active .editor-pane{flex:1 1 100%!important;width:100%!important;max-width:none!important}.image64-heading h2{font-size:1.2rem;color:var(--text);margin-bottom:6px}.image64-heading p{font-size:.86rem;color:var(--text-dim);line-height:1.5}.image64-drop{border:2px dashed rgba(0,212,255,.38);border-radius:14px;background:rgba(7,11,20,.42);padding:30px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer}.image64-drop:hover,.image64-drop.dragover{border-color:var(--primary);background:rgba(0,212,255,.08)}.image64-drop .drop-icon{font-size:2.3rem}.image64-drop strong{color:var(--text);font-size:.95rem}.image64-drop span,.image64-meta{color:var(--text-dim);font-size:.78rem;line-height:1.6;overflow-wrap:anywhere}.image64-preview{display:none;max-width:100%;max-height:280px;object-fit:contain;border-radius:10px;background:#080b12;border:1px solid var(--border);padding:8px}.image64-output{display:flex;flex-direction:column;gap:9px}.image64-output textarea{width:100%;min-height:180px;resize:vertical;padding:12px;border:1px solid var(--border);border-radius:9px;background:#080b12;color:#b8f7ff;font:.76rem/1.5 'JetBrains Mono',monospace}.image64-actions{display:flex;gap:8px;flex-wrap:wrap}.image64-status{font-size:.8rem;color:var(--success);min-height:18px}@media(max-width:700px){#imagebase64-container{padding:14px}.image64-actions button{flex:1}}</style>
 </head>
 <body>
@@ -400,7 +400,6 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
     <button data-view="python"><span class="lab-nav-icon">🐍</span>Editor Python</button>
     <button data-view="generator"><span class="lab-nav-icon">✧</span>Geradores</button>
     <button data-view="network"><span class="lab-nav-icon">⌁</span>Redes e IP</button>
-    <button data-view="devtools"><span class="lab-nav-icon">⌘</span>Ferramentas de programação</button><button data-view="advanced"><span class="lab-nav-icon">⇄</span>Conversores avançados</button>
     <button data-view="imagebase64"><span class="lab-nav-icon">▧</span>Imagem para Base64</button>
     <button data-view="qr"><span class="lab-nav-icon">▦</span>QR Code</button>
     <div class="lab-nav-label">ORGANIZAÇÃO</div>
@@ -431,8 +430,7 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
     <button class="lab-tool-card" data-tool="python" data-title="Editor Python" data-desc="Escreva e execute scripts Python no navegador."><span class="tool-icon">🐍</span><strong>Editor Python</strong><small>Crie e execute seus scripts diretamente no navegador.</small><span class="lab-chip">PROGRAMAÇÃO</span><span class="lab-fav" data-fav="python" role="button" aria-label="Favoritar">☆</span></button>
     <button class="lab-tool-card" data-tool="generator" data-title="Geradores de código" data-desc="Elementos HTML, formulários, estruturas e utilitários."><span class="tool-icon">✧</span><strong>Geradores</strong><small>Biblioteca de elementos e exemplos prontos para usar.</small><span class="lab-chip">GERADORES</span><span class="lab-fav" data-fav="generator" role="button" aria-label="Favoritar">☆</span></button>
     <button class="lab-tool-card" data-tool="network" data-title="Analisador de redes IP" data-desc="IPv4, CIDR, máscara e informações de sub-rede."><span class="tool-icon">⌁</span><strong>Redes e IP</strong><small>Análise IPv4, CIDR e cálculo de sub-redes.</small><span class="lab-chip">REDES</span><span class="lab-fav" data-fav="network" role="button" aria-label="Favoritar">☆</span></button>
-    <button class="lab-tool-card" data-tool="devtools" data-title="Ferramentas de programação" data-desc="Formatador, minificador, JSON, CSV, XML, Regex e comparador de textos."><span class="tool-icon">🧰</span><strong>Ferramentas de programação</strong><small>Formatar, converter, validar e comparar código e dados.</small><span class="lab-chip">DESENVOLVIMENTO</span><span class="lab-fav" data-fav="devtools" role="button" aria-label="Favoritar">☆</span></button>
-    <button class="lab-tool-card" data-tool="advanced" data-title="Conversores avançados" data-desc="Base64, hexadecimal, binário, URL, Morse, JWT e SHA."><span class="tool-icon">🔁</span><strong>Conversores avançados</strong><small>Converta textos e gere hashes localmente.</small><span class="lab-chip">CONVERSORES</span><span class="lab-fav" data-fav="advanced" role="button" aria-label="Favoritar">☆</span></button><button class="lab-tool-card" data-tool="imagebase64" data-title="Imagem para Base64" data-desc="Envie uma imagem e converta para código Base64."><span class="tool-icon">🖼️</span><strong>Imagem para Base64</strong><small>Converta imagens em código Base64 no navegador.</small><span class="lab-chip">CONVERSOR</span><span class="lab-fav" data-fav="imagebase64" role="button" aria-label="Favoritar">☆</span></button>
+    <button class="lab-tool-card" data-tool="imagebase64" data-title="Imagem para Base64" data-desc="Envie uma imagem e converta para código Base64."><span class="tool-icon">🖼️</span><strong>Imagem para Base64</strong><small>Converta imagens em código Base64 no navegador.</small><span class="lab-chip">CONVERSOR</span><span class="lab-fav" data-fav="imagebase64" role="button" aria-label="Favoritar">☆</span></button>
     <button class="lab-tool-card" data-tool="qr" data-title="QR Code" data-desc="Gere e personalize códigos QR."><span class="tool-icon">▦</span><strong>QR Code</strong><small>Crie QR Codes personalizados.</small><span class="lab-chip">UTILITÁRIO</span><span class="lab-fav" data-fav="qr" role="button" aria-label="Favoritar">☆</span></button>
     <button class="lab-tool-card" data-tool="library" data-title="Meus projetos" data-desc="Consulte, pesquise, importe e exporte códigos salvos."><span class="tool-icon">▤</span><strong>Meus projetos</strong><small>Biblioteca de códigos armazenados neste dispositivo.</small><span class="lab-chip">PROJETOS</span><span class="lab-fav" data-fav="library" role="button" aria-label="Favoritar">☆</span></button>
   </div>
@@ -460,7 +458,6 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
         <button class="lang-btn" data-lang="imagebase64">🖼️ Imagem Base64</button>
         <button class="lang-btn" data-lang="qr">📱 QR Code</button>
         <button class="lang-btn" data-lang="network">🌐 Redes</button>
-        <button class="lang-btn" data-lang="devtools" style="display:none">🧰 Ferramentas de programação</button>
         <button class="lang-btn" data-lang="library">💾 Salvos</button>
     </div>
 </header>
@@ -665,29 +662,6 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
                 </p>
             </div>
 
-            <!-- ===== FERRAMENTAS EXTRAS DO CANIVETE SUÍÇO ===== -->
-            <div class="qr-section" style="border-top:1px solid var(--border);padding-top:16px;margin-top:8px;">
-                <label class="qr-label" style="font-size:0.95rem;color:var(--primary);">🧰 Conversor de Endereço IPv4</label>
-                <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">Converta um IPv4 entre decimal, binário e hexadecimal. Processamento local, sem enviar dados.</p>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <input id="swiss-ip-convert" type="text" placeholder="Ex.: 192.168.1.1" value="192.168.1.1" style="flex:1;min-width:180px;padding:11px;background:rgba(7,11,20,.85);color:var(--text);border:1px solid var(--border-strong);border-radius:8px;font-family:'JetBrains Mono',monospace;">
-                    <button type="button" class="run-btn" id="swiss-ip-convert-btn">Converter</button>
-                </div>
-                <div id="swiss-ip-convert-result" aria-live="polite" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px;"></div>
-            </div>
-            <div class="qr-section" style="border-top:1px solid var(--border);padding-top:16px;margin-top:8px;">
-                <label class="qr-label" style="font-size:0.95rem;color:var(--primary);">📦 Gerador de Faixa de IP</label>
-                <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">Liste os endereços IPv4 entre um IP inicial e um final. Limite de 256 endereços por geração para manter a página rápida.</p>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;">
-                    <input id="swiss-range-start" type="text" placeholder="IP inicial" value="192.168.1.1" style="padding:11px;background:rgba(7,11,20,.85);color:var(--text);border:1px solid var(--border-strong);border-radius:8px;font-family:'JetBrains Mono',monospace;">
-                    <input id="swiss-range-end" type="text" placeholder="IP final" value="192.168.1.10" style="padding:11px;background:rgba(7,11,20,.85);color:var(--text);border:1px solid var(--border-strong);border-radius:8px;font-family:'JetBrains Mono',monospace;">
-                </div>
-                <button type="button" class="run-btn" id="swiss-range-generate" style="width:100%;margin-top:9px;">Gerar lista de IPs</button>
-                <div id="swiss-range-status" role="status" aria-live="polite" style="font-size:12px;color:var(--text-dim);margin-top:9px;"></div>
-                <textarea id="swiss-range-result" rows="7" readonly placeholder="A lista de endereços aparecerá aqui." style="width:100%;margin-top:8px;padding:10px;background:rgba(7,11,20,.85);color:#22c55e;border:1px solid var(--border);border-radius:8px;font-family:'JetBrains Mono',monospace;resize:vertical;"></textarea>
-                <button type="button" class="secondary-btn" id="swiss-range-copy" disabled style="margin-top:8px;">📋 Copiar lista</button>
-            </div>
-
             <!-- ===== TABELA DE SUB-REDES ===== -->
             <div class="qr-section" style="border-top:1px solid var(--border);padding-top:16px;margin-top:8px;">
                 <label class="qr-label" style="font-size:0.95rem;color:var(--primary);">📊 Tabela de Sub-redes IPv4 (CIDR)</label>
@@ -724,18 +698,7 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
                 <p>Use o botão <strong>💾 Salvar</strong> nas abas HTML ou Python.</p>
                 <p style="font-size:0.85rem;color:var(--text-muted);margin-top:12px;">Os dados ficam no <code>localStorage</code>. Use <strong>⬇️ Exportar</strong> para backup.</p>
             </div>
-        </div>        <div id="devtools-container" aria-label="Ferramentas de programação">
-          <div class="devtools-heading"><h2>🧰 Ferramentas de Programação</h2><p>Utilitários para formatar, validar, converter e comparar código e dados. Processamento local no navegador.</p></div>
-          <div class="devtools-tabs"><button type="button" class="devtab active" data-devtab="format">Formatador / Minificador</button><button type="button" class="devtab" data-devtab="diff">Comparador</button><button type="button" class="devtab" data-devtab="regex">Expressões Regulares</button><button type="button" class="devtab" data-devtab="data">JSON / CSV / XML</button></div>
-          <section class="devpanel active" data-devpanel="format"><div class="devtools-row"><label for="dev-format-language">Linguagem</label><select id="dev-format-language"><option value="html">HTML</option><option value="css">CSS</option><option value="js">JavaScript</option><option value="json">JSON</option></select><button type="button" class="run-btn" id="dev-format-btn">✨ Formatar</button><button type="button" class="secondary-btn" id="dev-minify-btn">📦 Minificar</button></div><label class="dev-label" for="dev-format-input">Código de entrada</label><textarea id="dev-format-input" rows="9" spellcheck="false" placeholder="Cole seu HTML, CSS, JavaScript ou JSON aqui..."></textarea><div class="devtools-row"><label class="dev-label" for="dev-format-output">Resultado</label><button type="button" class="secondary-btn" id="dev-format-copy">Copiar resultado</button></div><textarea id="dev-format-output" rows="9" readonly spellcheck="false" placeholder="O resultado aparecerá aqui..."></textarea><div id="dev-format-status" class="dev-status" role="status"></div></section>
-          <section class="devpanel" data-devpanel="diff"><div class="devtools-grid2"><div><label class="dev-label" for="dev-diff-a">Texto original</label><textarea id="dev-diff-a" rows="9" placeholder="Primeira versão..."></textarea></div><div><label class="dev-label" for="dev-diff-b">Texto atualizado</label><textarea id="dev-diff-b" rows="9" placeholder="Segunda versão..."></textarea></div></div><button type="button" class="run-btn" id="dev-diff-run">Comparar textos</button><div id="dev-diff-result" class="dev-result"></div></section>
-          <section class="devpanel" data-devpanel="regex"><label class="dev-label" for="dev-regex-pattern">Expressão regular</label><input id="dev-regex-pattern" placeholder="Ex.: \\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}"><div class="devtools-row"><label for="dev-regex-flags">Flags</label><input id="dev-regex-flags" value="g" maxlength="6"><button type="button" class="run-btn" id="dev-regex-run">Testar expressão</button></div><label class="dev-label" for="dev-regex-text">Texto para testar</label><textarea id="dev-regex-text" rows="8" placeholder="Digite ou cole o texto..."></textarea><div id="dev-regex-result" class="dev-result"></div></section>
-          <section class="devpanel" data-devpanel="data"><div class="devtools-row"><label for="dev-data-mode">Operação</label><select id="dev-data-mode"><option value="json-validate">Validar / formatar JSON</option><option value="json-csv">JSON → CSV</option><option value="csv-json">CSV → JSON</option><option value="xml-validate">Validar / formatar XML</option><option value="json-xml">JSON → XML</option><option value="xml-json">XML → JSON</option></select><button type="button" class="run-btn" id="dev-data-run">Executar</button></div><label class="dev-label" for="dev-data-input">Dados de entrada</label><textarea id="dev-data-input" rows="9" spellcheck="false" placeholder="Cole JSON, CSV ou XML..."></textarea><div class="devtools-row"><label class="dev-label" for="dev-data-output">Resultado</label><button type="button" class="secondary-btn" id="dev-data-copy">Copiar resultado</button></div><textarea id="dev-data-output" rows="9" readonly spellcheck="false"></textarea><div id="dev-data-status" class="dev-status" role="status"></div></section>
         </div>
-        <div id="advanced-container"><div class="adv-heading"><h2>🔁 Conversores Avançados</h2><p>Conversões e utilitários executados localmente no navegador.</p></div>
-<div class="adv-note">JWT: esta ferramenta apenas decodifica o conteúdo; não valida assinatura ou autenticidade. Hash: SHA-1, SHA-256 e SHA-512. MD5 não é oferecido por não ser adequado para segurança. Hash requer HTTPS.</div>
-<div class="adv-row"><label class="adv-label" for="adv-operation">Ferramenta</label><select id="adv-operation"><option value="b64e">Texto → Base64</option><option value="b64d">Base64 → Texto</option><option value="hexe">Texto → Hexadecimal</option><option value="hexd">Hexadecimal → Texto</option><option value="bine">Texto → Binário</option><option value="bind">Binário → Texto</option><option value="urle">Codificar URL</option><option value="urld">Decodificar URL</option><option value="morseE">Texto → Morse</option><option value="morseD">Morse → Texto</option><option value="jwt">Decodificar JWT</option><option value="SHA-1">Gerar hash SHA-1</option><option value="SHA-256">Gerar hash SHA-256</option><option value="SHA-512">Gerar hash SHA-512</option></select><button class="run-btn" id="adv-run">Executar</button><button class="secondary-btn" id="adv-copy">Copiar resultado</button></div>
-<label class="adv-label" for="adv-input">Entrada</label><textarea id="adv-input" placeholder="Digite ou cole o conteúdo que deseja converter..."></textarea><label class="adv-label" for="adv-output">Resultado</label><textarea id="adv-output" readonly placeholder="O resultado aparecerá aqui..."></textarea><div class="adv-status" id="adv-status" role="status"></div></div>
     </div>
     <div class="lab-splitter" id="lab-html-splitter" role="separator" aria-orientation="vertical" aria-label="Arraste para ajustar editor e pré-visualização" tabindex="0"><span></span></div>
     <div class="output-pane">
@@ -868,35 +831,13 @@ let editor, pyodide;
 let currentLang = 'html';
 
 const samples = {
-    html: `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Meu primeiro projeto</title>
-<style>
-*{box-sizing:border-box}
-body{font-family:Inter,Arial,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px;background:linear-gradient(135deg,#0a0e1a,#141a2e);color:#e4e7eb}
-.card{max-width:520px;padding:2rem;border-radius:16px;border:1px solid rgba(0,212,255,.3);background:rgba(20,26,46,.85);box-shadow:0 0 40px rgba(0,212,255,.16);text-align:center}
-h2{color:#00d4ff;margin-top:0}
-button{background:linear-gradient(135deg,#00d4ff,#6366f1);color:#fff;border:0;padding:10px 24px;border-radius:8px;cursor:pointer;font-weight:600}
-</style>
-</head>
-<body>
-<div class="card">
-<h2>Olá, Mundo!</h2>
-<p>Preview em tempo real.</p>
-<button onclick="alert('Funciona!')">Clique</button>
-</div>
-</body>
-</html>`,
-    python: `import sys
-def greet(name):
-    return f"Olá, {name}!"
-print(greet("Desenvolvedor"))
-print(f"Python: {sys.version}")`
-};
+    html: `<!DOCTYPE html>\n<html><head><style>\nbody{font-family:'Inter',sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:linear-gradient(135deg,#0a0e1a,#141a2e);color:#e4e7eb}\n.card{background:rgba(20,26,46,0.8);padding:2rem;border-radius:16px;border:1px solid rgba(0,212,255,0.3);box-shadow:0 0 40px rgba(0,212,255,0.2);text-align:center}\nh2{background:linear-gradient(135deg,#00d4ff,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-top:0}\nbutton{background:linear-gradient(135deg,#00d4ff,#6366f1);color:#fff;border:none;padding:10px 24px;border-radius:8px;cursor:pointer;font-weight:600}\n</style></head><body><div class="card"><h2>Olá, Mundo!</h2><p>Preview em tempo real.</p><button onclick="alert('Funciona!')">Clique</button></div>
 
+
+
+</body></html>`,
+    python: `import sys\ndef greet(name):\n    return f"Olá, {name}!"\nprint(greet("Desenvolvedor"))\nprint(f"Python: {sys.version}")`
+};
 const savedContent = { html: samples.html, python: samples.python };
 
 function uuid() { return crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10); }
@@ -1826,17 +1767,7 @@ th, td { padding: 8px 12px; border: 1px solid rgba(0, 212, 255, 0.3); text-align
 th { background: rgba(0, 212, 255, 0.1); color: #00d4ff; }
 </style>
 ${extraHead}
-<style id="devtools-styles">
-#devtools-container{display:none;flex:1;flex-direction:column;overflow-y:auto;padding:18px;gap:14px;min-height:0}
-#devtools-container.active{display:flex}.devtools-heading h2{font-size:1.15rem;color:var(--text);margin-bottom:5px}.devtools-heading p{font-size:.82rem;color:var(--text-dim);line-height:1.5}
-.devtools-tabs{display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:10px}.devtab{background:rgba(7,11,20,.7);border:1px solid var(--border);color:var(--text-dim);border-radius:8px;padding:9px 11px;cursor:pointer;font-size:12px}.devtab.active{color:#a3e635;border-color:#84cc16;background:rgba(132,204,22,.1)}
-.devpanel{display:none;flex-direction:column;gap:10px;min-width:0}.devpanel.active{display:flex}.devtools-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.devtools-row label,.dev-label{font-size:12px;color:var(--text-dim);font-weight:600}
-.devtools-row select,.devtools-row input,.devpanel>input{background:#080d14;color:var(--text);border:1px solid var(--border-strong);border-radius:7px;padding:9px;min-width:100px}
-.devpanel textarea{width:100%;min-height:120px;resize:vertical;padding:11px;border:1px solid var(--border);border-radius:8px;background:rgba(7,11,20,.88);color:#c8f7a0;font:12px/1.55 'JetBrains Mono',monospace;outline:none}.devpanel textarea:focus,.devpanel input:focus{border-color:var(--primary)}
-.devtools-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dev-status{font-size:12px;color:var(--success);min-height:18px}.dev-result{padding:12px;border:1px solid var(--border);border-radius:8px;background:rgba(7,11,20,.55);font:12px/1.6 'JetBrains Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:44px;color:var(--text)}
-.dev-diff-added{color:#86efac;background:rgba(34,197,94,.08)}.dev-diff-removed{color:#fca5a5;background:rgba(239,68,68,.08)}
-@media(max-width:650px){.devtools-grid2{grid-template-columns:1fr}#devtools-container{padding:12px}.devtools-tabs button{flex:1}}
-</style></head>
+</head>
 <body>
 <div class="demo">
 <h2>${title}</h2>
@@ -2803,8 +2734,6 @@ function switchMode(lang) {
     const qrEl = document.getElementById('qr-container');
     const netEl = document.getElementById('network-container');
     const image64El = document.getElementById('imagebase64-container');
-    const devtoolsEl = document.getElementById('devtools-container');
-    const advancedEl = document.getElementById('advanced-container');
     const iframe = document.getElementById('output');
     const con = document.getElementById('console-output');
     const qrOut = document.getElementById('qr-output');
@@ -2824,8 +2753,6 @@ function switchMode(lang) {
     qrEl.classList.remove('active');
     netEl.classList.remove('active');
     image64El.classList.remove('active');
-    devtoolsEl.classList.remove('active');
-    advancedEl.classList.remove('active');
     document.body.classList.remove('lab-imagebase64-active');
     
     iframe.style.display = 'none';
@@ -2841,8 +2768,6 @@ function switchMode(lang) {
         iframe.style.display = 'block'; renderLibrary(document.getElementById('library-search').value); return;
     }
     if (lang === 'imagebase64') { image64El.classList.add('active'); document.body.classList.add('lab-imagebase64-active'); title.textContent='🖼️ Imagem para Base64'; outputTitle.textContent='Conversão local'; return; }
-    if (lang === 'devtools') { devtoolsEl.classList.add('active'); title.textContent='🧰 Ferramentas de Programação'; outputTitle.textContent='Utilitários de desenvolvimento'; return; }
-    if (lang === 'advanced') { advancedEl.classList.add('active'); title.textContent='🔁 Conversores Avançados'; outputTitle.textContent='Conversões locais'; return; }
     if (lang === 'qr') {
         qrEl.classList.add('active'); title.textContent = '📱 Gerador de QR Code'; outputTitle.textContent = '📱 QR Code';
         qrOut.classList.add('active'); generateQR(); return;
@@ -2885,7 +2810,7 @@ updateSavedBadge();
 <script id="lab-modern-controller">
 (function(){
   const q=s=>document.querySelector(s), qa=s=>Array.from(document.querySelectorAll(s));
-  const names={home:"Visão geral",html:"Editor HTML",python:"Editor Python",generator:"Geradores",network:"Redes e IP",devtools:"Ferramentas de programação",imagebase64:"Imagem para Base64",qr:"QR Code",library:"Meus projetos",settings:"Configurações"};
+  const names={home:"Visão geral",html:"Editor HTML",python:"Editor Python",generator:"Geradores",network:"Redes e IP",imagebase64:"Imagem para Base64",qr:"QR Code",library:"Meus projetos",settings:"Configurações"};
   const keys={favorites:"lab_ui_favorites_v1",recent:"lab_ui_recent_v1",prefs:"lab_ui_prefs_v1"};
   const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}};
   let favorites=read(keys.favorites,[]),recent=read(keys.recent,[]),prefs=read(keys.prefs,{});
@@ -3073,129 +2998,5 @@ updateSavedBadge();
 })();
 </script>
 <script id="image-base64-converter">(()=>{const $=id=>document.getElementById(id),input=$("image64-file"),drop=$("image64-drop"),choose=$("image64-choose"),preview=$("image64-preview"),meta=$("image64-meta"),result=$("image64-result"),copy=$("image64-copy"),download=$("image64-download"),clear=$("image64-clear"),status=$("image64-status");if(!input||!drop||!result)return;let data="",baseName="imagem";const size=n=>n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB",msg=(m,e=false)=>{status.textContent=m;status.style.color=e?"#fca5a5":"var(--success)"};function convert(file){if(!file)return;if(!file.type||!file.type.startsWith("image/")){msg("Selecione um arquivo de imagem válido.",true);return}const reader=new FileReader();msg("Convertendo imagem...");reader.onload=()=>{if(typeof reader.result!=="string"){msg("Não foi possível ler a imagem.",true);return}data=reader.result;baseName=(file.name||"imagem").replace(/\.[^.]+$/,"")||"imagem";result.value=data;preview.src=data;preview.style.display="block";meta.textContent="Arquivo: "+file.name+" • Formato: "+file.type+" • Tamanho: "+size(file.size)+" • Base64: "+size(data.length);[copy,download,clear].forEach(b=>b.disabled=false);msg("Conversão concluída. Código pronto para copiar ou baixar.")};reader.onerror=()=>msg("Erro ao ler o arquivo. Tente outra imagem.",true);reader.readAsDataURL(file)}function reset(){data="";baseName="imagem";input.value="";result.value="";preview.removeAttribute("src");preview.style.display="none";meta.textContent="Nenhuma imagem selecionada.";[copy,download,clear].forEach(b=>b.disabled=true);msg("")}choose.addEventListener("click",e=>{e.stopPropagation();input.click()});drop.addEventListener("click",e=>{if(e.target!==choose)input.click()});drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();input.click()}});input.addEventListener("change",()=>convert(input.files&&input.files[0]));["dragenter","dragover"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add("dragover")}));["dragleave","drop"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove("dragover")}));drop.addEventListener("drop",e=>convert(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]));copy.addEventListener("click",async()=>{if(!data)return;try{await navigator.clipboard.writeText(data);msg("Base64 copiado.")}catch(e){result.focus();result.select();try{const ok=document.execCommand("copy");msg(ok?"Base64 copiado.":"Não foi possível copiar automaticamente.",!ok)}catch(err){msg("Selecione o texto e copie manualmente.",true)}}});download.addEventListener("click",()=>{if(!data)return;const url=URL.createObjectURL(new Blob([data],{type:"text/plain;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download=baseName+"-base64.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});clear.addEventListener("click",reset)})();</script>
-<script src="https://cdn.jsdelivr.net/npm/terser@5.31.0/dist/bundle.min.js"></script>
-<script id="devtools-controller">
-(function(){
- const $=id=>document.getElementById(id);
- const setStatus=(id,msg,bad)=>{const e=$(id);e.textContent=msg;e.style.color=bad?"var(--danger)":"var(--success)";};
- const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
- document.querySelectorAll("[data-devtab]").forEach(btn=>btn.addEventListener("click",()=>{
-  document.querySelectorAll("[data-devtab]").forEach(x=>x.classList.toggle("active",x===btn));
-  document.querySelectorAll("[data-devpanel]").forEach(x=>x.classList.toggle("active",x.dataset.devpanel===btn.dataset.devtab));
- }));
- $("dev-format-btn").addEventListener("click",()=>{
-  const lang=$("dev-format-language").value,src=$("dev-format-input").value;
-  try{
-   let result;
-   if(lang==="json")result=JSON.stringify(JSON.parse(src),null,2);
-   else if(lang==="html"&&window.html_beautify)result=window.html_beautify(src,{indent_size:2});
-   else if(lang==="css"&&window.css_beautify)result=window.css_beautify(src,{indent_size:2});
-   else if(lang==="js"&&window.js_beautify)result=window.js_beautify(src,{indent_size:2});
-   else throw new Error("Biblioteca de formatação indisponível. Verifique sua conexão.");
-   $("dev-format-output").value=result;setStatus("dev-format-status","Código formatado com sucesso.");
-  }catch(e){$("dev-format-output").value="";setStatus("dev-format-status",e.message,true);}
- });
- $("dev-minify-btn").addEventListener("click",async()=>{
-  const lang=$("dev-format-language").value,src=$("dev-format-input").value;
-  try{
-   let result;
-   if(lang==="json")result=JSON.stringify(JSON.parse(src));
-   else if(lang==="html")result=src.replace(/<!--[\s\S]*?-->/g,"").replace(/>\s+</g,"><").trim();
-   else if(lang==="css")result=src.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\s*([{}:;,])\s*/g,"$1").replace(/\s+/g," ").trim();
-   else if(lang==="js"&&window.Terser){const min=await window.Terser.minify(src);if(min.error)throw min.error;result=min.code;}
-   else throw new Error(lang==="js"?"Minificador JavaScript indisponível. Verifique a conexão e tente novamente.":"Formato não suportado.");
-   $("dev-format-output").value=result;setStatus("dev-format-status","Minificação concluída.");
-  }catch(e){setStatus("dev-format-status",e.message,true);}
- });
- async function copy(source,target){try{await navigator.clipboard.writeText($(source).value);setStatus(target,"Resultado copiado.");}catch(e){$(source).focus();$(source).select();setStatus(target,"Selecione o texto e use Ctrl+C.");}}
- $("dev-format-copy").addEventListener("click",()=>copy("dev-format-output","dev-format-status"));
- $("dev-data-copy").addEventListener("click",()=>copy("dev-data-output","dev-data-status"));
- function parseCSV(text){
-  const rows=[];let row=[],field="",quoted=false;
-  for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];
-   if(quoted){if(ch==='"'&&next==='"'){field+='"';i++;}else if(ch==='"')quoted=false;else field+=ch;}
-   else if(ch==='"'&&field==="")quoted=true;
-   else if(ch===","){row.push(field);field="";}
-   else if(ch==="\n"){row.push(field);rows.push(row);row=[];field="";}
-   else if(ch!=="\r")field+=ch;
-  }
-  if(quoted)throw new Error("CSV inválido: aspas sem fechamento.");
-  if(field!==""||row.length){row.push(field);rows.push(row);}
-  return rows;
- }
- function jsonToCSV(data){
-  if(!Array.isArray(data)||!data.length||typeof data[0]!=="object"||data[0]===null)throw new Error("Para JSON → CSV, informe uma lista de objetos.");
-  const keys=[...new Set(data.flatMap(o=>Object.keys(o)))];
-  const cell=v=>{const s=typeof v==="object"&&v!==null?JSON.stringify(v):String(v??"");return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
-  return [keys.map(cell).join(","),...data.map(o=>keys.map(k=>cell(o[k])).join(","))].join("\n");
- }
- function csvToJSON(src){
-  const rows=parseCSV(src);if(!rows.length)throw new Error("CSV vazio.");
-  const headers=rows.shift();if(new Set(headers).size!==headers.length)throw new Error("CSV possui cabeçalhos repetidos.");
-  return rows.filter(r=>r.some(x=>x!=="")).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])));
- }
- function xmlNode(node){
-  const children=[...node.children];if(!children.length)return node.textContent;
-  const obj={};children.forEach(ch=>{const v=xmlNode(ch);if(Object.prototype.hasOwnProperty.call(obj,ch.tagName)){if(!Array.isArray(obj[ch.tagName]))obj[ch.tagName]=[obj[ch.tagName]];obj[ch.tagName].push(v);}else obj[ch.tagName]=v;});return obj;
- }
- function jsonXML(value,tag){
-  if(Array.isArray(value))return value.map(v=>jsonXML(v,tag)).join("");
-  if(value!==null&&typeof value==="object")return Object.entries(value).map(([k,v])=>jsonXML(v,k)).join("");
-  return "<"+tag+">"+esc(value??"")+"</"+tag+">";
- }
- $("dev-data-run").addEventListener("click",()=>{
-  const mode=$("dev-data-mode").value,src=$("dev-data-input").value.trim();
-  try{
-   if(!src)throw new Error("Insira os dados para executar a operação.");
-   let result;
-   if(mode==="json-validate")result=JSON.stringify(JSON.parse(src),null,2);
-   else if(mode==="json-csv")result=jsonToCSV(JSON.parse(src));
-   else if(mode==="csv-json")result=JSON.stringify(csvToJSON(src),null,2);
-   else if(mode==="xml-validate"){
-    const doc=new DOMParser().parseFromString(src,"application/xml"),err=doc.querySelector("parsererror");
-    if(err)throw new Error("XML inválido: "+err.textContent.slice(0,200));
-    result=new XMLSerializer().serializeToString(doc).replace(/></g,">\n<");
-   }else if(mode==="json-xml"){
-    const data=JSON.parse(src);if(data===null||typeof data!=="object"||Array.isArray(data))throw new Error("JSON → XML exige um objeto JSON na raiz.");
-    result='<?xml version="1.0" encoding="UTF-8"?>\n<root>'+jsonXML(data,"item")+'</root>';
-   }else if(mode==="xml-json"){
-    const doc=new DOMParser().parseFromString(src,"application/xml"),err=doc.querySelector("parsererror");
-    if(err)throw new Error("XML inválido: "+err.textContent.slice(0,200));
-    result=JSON.stringify({[doc.documentElement.tagName]:xmlNode(doc.documentElement)},null,2);
-   }
-   $("dev-data-output").value=result;setStatus("dev-data-status","Operação concluída com sucesso.");
-  }catch(e){$("dev-data-output").value="";setStatus("dev-data-status",e.message,true);}
- });
- $("dev-diff-run").addEventListener("click",()=>{
-  const a=$("dev-diff-a").value.split("\n"),b=$("dev-diff-b").value.split("\n"),out=$("dev-diff-result");out.replaceChildren();
-  let changes=0;for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i]===b[i])continue;changes++;
-   if(a[i]!==undefined){const old=document.createElement("div");old.className="dev-diff-removed";old.textContent="- "+a[i];out.append(old);}
-   if(b[i]!==undefined){const neu=document.createElement("div");neu.className="dev-diff-added";neu.textContent="+ "+b[i];out.append(neu);}
-  }
-  if(!changes)out.textContent="Nenhuma diferença encontrada.";
-  else{const note=document.createElement("div");note.textContent=changes+" posição(ões) de linha diferente(s). Comparação simples linha a linha.";out.prepend(note);}
- });
- $("dev-regex-run").addEventListener("click",()=>{
-  const out=$("dev-regex-result");out.replaceChildren();
-  try{
-   const pattern=$("dev-regex-pattern").value,flags=$("dev-regex-flags").value,src=$("dev-regex-text").value;
-   if(!pattern)throw new Error("Informe uma expressão regular.");
-   const re=new RegExp(pattern,flags.includes("g")?flags:flags+"g"),matches=[...src.matchAll(re)];
-   const summary=document.createElement("div");summary.textContent=matches.length+" ocorrência(s) encontrada(s).";out.append(summary);
-   matches.slice(0,500).forEach((m,i)=>{const row=document.createElement("div");row.textContent=(i+1)+". "+JSON.stringify(m[0])+" — posição "+m.index;out.append(row);});
-   if(matches.length>500){const note=document.createElement("div");note.textContent="Exibindo as primeiras 500 ocorrências.";out.append(note);}
-  }catch(e){out.textContent="Erro: "+e.message;}
- });
-})();
-</script>
-<script id="advanced-converters-controller">
-(()=>{const $=id=>document.getElementById(id),input=$("adv-input"),output=$("adv-output"),op=$("adv-operation"),status=(m,b=false)=>{ $("adv-status").textContent=m;$("adv-status").style.color=b?"var(--danger)":"var(--success)";},enc=s=>new TextEncoder().encode(s),dec=b=>new TextDecoder("utf-8",{fatal:true}).decode(b);
-const toHex=b=>Array.from(b,x=>x.toString(16).padStart(2,"0")).join(" "),fromHex=s=>{s=s.replace(/0x/gi,"").replace(/[\s,:-]/g,"");if(!s||s.length%2||!/^[0-9a-f]+$/i.test(s))throw Error("Hexadecimal inválido: use pares de dígitos.");return Uint8Array.from(s.match(/.{2}/g),x=>parseInt(x,16));},toBin=b=>Array.from(b,x=>x.toString(2).padStart(8,"0")).join(" "),fromBin=s=>{s=s.replace(/[\s,]/g,"");if(!s||s.length%8||!/^[01]+$/.test(s))throw Error("Binário inválido: use grupos de 8 bits.");return Uint8Array.from(s.match(/.{8}/g),x=>parseInt(x,2));};
-const M={"A":".-","B":"-...","C":"-.-.","D":"-..","E":".","F":"..-.","G":"--.","H":"....","I":"..","J":".---","K":"-.-","L":".-..","M":"--","N":"-.","O":"---","P":".--.","Q":"--.-","R":".-.","S":"...","T":"-","U":"..-","V":"...-","W":".--","X":"-..-","Y":"-.--","Z":"--..","0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.",".":".-.-.-",",":"--..--","?":"..--..","!":"-.-.--"," ":"/"},R=Object.fromEntries(Object.entries(M).map(([k,v])=>[v,k]));
-function b64e(s){let z="",a=enc(s);for(let i=0;i<a.length;i+=32000)z+=String.fromCharCode(...a.subarray(i,i+32000));return btoa(z)}function b64d(s){s=s.replace(/\s/g,"");if(!s||!/^[A-Za-z0-9+/]*={0,2}$/.test(s)||s.length%4===1)throw Error("Base64 inválido.");let z=atob(s);return dec(Uint8Array.from(z,c=>c.charCodeAt(0)))}
-$("adv-run").addEventListener("click",async()=>{try{let s=input.value,v=op.value,res;if(v==="b64e")res=b64e(s);else if(v==="b64d")res=b64d(s);else if(v==="hexe")res=toHex(enc(s));else if(v==="hexd")res=dec(fromHex(s));else if(v==="bine")res=toBin(enc(s));else if(v==="bind")res=dec(fromBin(s));else if(v==="urle")res=encodeURIComponent(s);else if(v==="urld")res=decodeURIComponent(s);else if(v==="morseE")res=Array.from(s.toUpperCase()).map(c=>{if(!(c in M))throw Error("Caractere não suportado no Morse: "+c);return M[c]}).join(" ");else if(v==="morseD")res=s.trim().split(/\s*\/\s*/).map(w=>w.trim().split(/\s+/).filter(Boolean).map(c=>{if(!R[c])throw Error("Código Morse inválido: "+c);return R[c]}).join("")).join(" ");else if(v==="jwt"){let p=s.trim().split(".");if(p.length!==3)throw Error("JWT deve conter três partes.");let parse=x=>{x=x.replace(/-/g,"+").replace(/_/g,"/");let z=atob(x+"=".repeat((4-x.length%4)%4));return JSON.parse(dec(Uint8Array.from(z,c=>c.charCodeAt(0))))};res="HEADER\n"+JSON.stringify(parse(p[0]),null,2)+"\n\nPAYLOAD\n"+JSON.stringify(parse(p[1]),null,2)+"\n\nATENÇÃO: assinatura não verificada.";}else{if(!crypto.subtle)throw Error("Web Crypto indisponível. Acesse por HTTPS.");let d=await crypto.subtle.digest(v,enc(s));res=Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("");}output.value=res;status("Operação concluída.");}catch(e){output.value="";status(e.message||"Falha na operação.",true)}});
-$("adv-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(output.value);status("Resultado copiado.")}catch(e){output.focus();output.select();status("Selecione o texto e use Ctrl+C.")}});
-})();
-</script>
 </body>
 </html>
