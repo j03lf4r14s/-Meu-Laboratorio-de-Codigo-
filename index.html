@@ -400,6 +400,7 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
     <button data-view="python"><span class="lab-nav-icon">🐍</span>Editor Python</button>
     <button data-view="generator"><span class="lab-nav-icon">✧</span>Geradores</button>
     <button data-view="network"><span class="lab-nav-icon">⌁</span>Redes e IP</button>
+    <button data-view="devtools"><span class="lab-nav-icon">⌘</span>Ferramentas de programação</button>
     <button data-view="imagebase64"><span class="lab-nav-icon">▧</span>Imagem para Base64</button>
     <button data-view="qr"><span class="lab-nav-icon">▦</span>QR Code</button>
     <div class="lab-nav-label">ORGANIZAÇÃO</div>
@@ -430,6 +431,7 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
     <button class="lab-tool-card" data-tool="python" data-title="Editor Python" data-desc="Escreva e execute scripts Python no navegador."><span class="tool-icon">🐍</span><strong>Editor Python</strong><small>Crie e execute seus scripts diretamente no navegador.</small><span class="lab-chip">PROGRAMAÇÃO</span><span class="lab-fav" data-fav="python" role="button" aria-label="Favoritar">☆</span></button>
     <button class="lab-tool-card" data-tool="generator" data-title="Geradores de código" data-desc="Elementos HTML, formulários, estruturas e utilitários."><span class="tool-icon">✧</span><strong>Geradores</strong><small>Biblioteca de elementos e exemplos prontos para usar.</small><span class="lab-chip">GERADORES</span><span class="lab-fav" data-fav="generator" role="button" aria-label="Favoritar">☆</span></button>
     <button class="lab-tool-card" data-tool="network" data-title="Analisador de redes IP" data-desc="IPv4, CIDR, máscara e informações de sub-rede."><span class="tool-icon">⌁</span><strong>Redes e IP</strong><small>Análise IPv4, CIDR e cálculo de sub-redes.</small><span class="lab-chip">REDES</span><span class="lab-fav" data-fav="network" role="button" aria-label="Favoritar">☆</span></button>
+    <button class="lab-tool-card" data-tool="devtools" data-title="Ferramentas de programação" data-desc="Formatador, minificador, JSON, CSV, XML, Regex e comparador de textos."><span class="tool-icon">🧰</span><strong>Ferramentas de programação</strong><small>Formatar, converter, validar e comparar código e dados.</small><span class="lab-chip">DESENVOLVIMENTO</span><span class="lab-fav" data-fav="devtools" role="button" aria-label="Favoritar">☆</span></button>
     <button class="lab-tool-card" data-tool="imagebase64" data-title="Imagem para Base64" data-desc="Envie uma imagem e converta para código Base64."><span class="tool-icon">🖼️</span><strong>Imagem para Base64</strong><small>Converta imagens em código Base64 no navegador.</small><span class="lab-chip">CONVERSOR</span><span class="lab-fav" data-fav="imagebase64" role="button" aria-label="Favoritar">☆</span></button>
     <button class="lab-tool-card" data-tool="qr" data-title="QR Code" data-desc="Gere e personalize códigos QR."><span class="tool-icon">▦</span><strong>QR Code</strong><small>Crie QR Codes personalizados.</small><span class="lab-chip">UTILITÁRIO</span><span class="lab-fav" data-fav="qr" role="button" aria-label="Favoritar">☆</span></button>
     <button class="lab-tool-card" data-tool="library" data-title="Meus projetos" data-desc="Consulte, pesquise, importe e exporte códigos salvos."><span class="tool-icon">▤</span><strong>Meus projetos</strong><small>Biblioteca de códigos armazenados neste dispositivo.</small><span class="lab-chip">PROJETOS</span><span class="lab-fav" data-fav="library" role="button" aria-label="Favoritar">☆</span></button>
@@ -458,6 +460,7 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
         <button class="lang-btn" data-lang="imagebase64">🖼️ Imagem Base64</button>
         <button class="lang-btn" data-lang="qr">📱 QR Code</button>
         <button class="lang-btn" data-lang="network">🌐 Redes</button>
+        <button class="lang-btn" data-lang="devtools" style="display:none">🧰 Ferramentas de programação</button>
         <button class="lang-btn" data-lang="library">💾 Salvos</button>
     </div>
 </header>
@@ -721,7 +724,15 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
                 <p>Use o botão <strong>💾 Salvar</strong> nas abas HTML ou Python.</p>
                 <p style="font-size:0.85rem;color:var(--text-muted);margin-top:12px;">Os dados ficam no <code>localStorage</code>. Use <strong>⬇️ Exportar</strong> para backup.</p>
             </div>
+        </div>        <div id="devtools-container" aria-label="Ferramentas de programação">
+          <div class="devtools-heading"><h2>🧰 Ferramentas de Programação</h2><p>Utilitários para formatar, validar, converter e comparar código e dados. Processamento local no navegador.</p></div>
+          <div class="devtools-tabs"><button type="button" class="devtab active" data-devtab="format">Formatador / Minificador</button><button type="button" class="devtab" data-devtab="diff">Comparador</button><button type="button" class="devtab" data-devtab="regex">Expressões Regulares</button><button type="button" class="devtab" data-devtab="data">JSON / CSV / XML</button></div>
+          <section class="devpanel active" data-devpanel="format"><div class="devtools-row"><label for="dev-format-language">Linguagem</label><select id="dev-format-language"><option value="html">HTML</option><option value="css">CSS</option><option value="js">JavaScript</option><option value="json">JSON</option></select><button type="button" class="run-btn" id="dev-format-btn">✨ Formatar</button><button type="button" class="secondary-btn" id="dev-minify-btn">📦 Minificar</button></div><label class="dev-label" for="dev-format-input">Código de entrada</label><textarea id="dev-format-input" rows="9" spellcheck="false" placeholder="Cole seu HTML, CSS, JavaScript ou JSON aqui..."></textarea><div class="devtools-row"><label class="dev-label" for="dev-format-output">Resultado</label><button type="button" class="secondary-btn" id="dev-format-copy">Copiar resultado</button></div><textarea id="dev-format-output" rows="9" readonly spellcheck="false" placeholder="O resultado aparecerá aqui..."></textarea><div id="dev-format-status" class="dev-status" role="status"></div></section>
+          <section class="devpanel" data-devpanel="diff"><div class="devtools-grid2"><div><label class="dev-label" for="dev-diff-a">Texto original</label><textarea id="dev-diff-a" rows="9" placeholder="Primeira versão..."></textarea></div><div><label class="dev-label" for="dev-diff-b">Texto atualizado</label><textarea id="dev-diff-b" rows="9" placeholder="Segunda versão..."></textarea></div></div><button type="button" class="run-btn" id="dev-diff-run">Comparar textos</button><div id="dev-diff-result" class="dev-result"></div></section>
+          <section class="devpanel" data-devpanel="regex"><label class="dev-label" for="dev-regex-pattern">Expressão regular</label><input id="dev-regex-pattern" placeholder="Ex.: \\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}"><div class="devtools-row"><label for="dev-regex-flags">Flags</label><input id="dev-regex-flags" value="g" maxlength="6"><button type="button" class="run-btn" id="dev-regex-run">Testar expressão</button></div><label class="dev-label" for="dev-regex-text">Texto para testar</label><textarea id="dev-regex-text" rows="8" placeholder="Digite ou cole o texto..."></textarea><div id="dev-regex-result" class="dev-result"></div></section>
+          <section class="devpanel" data-devpanel="data"><div class="devtools-row"><label for="dev-data-mode">Operação</label><select id="dev-data-mode"><option value="json-validate">Validar / formatar JSON</option><option value="json-csv">JSON → CSV</option><option value="csv-json">CSV → JSON</option><option value="xml-validate">Validar / formatar XML</option><option value="json-xml">JSON → XML</option><option value="xml-json">XML → JSON</option></select><button type="button" class="run-btn" id="dev-data-run">Executar</button></div><label class="dev-label" for="dev-data-input">Dados de entrada</label><textarea id="dev-data-input" rows="9" spellcheck="false" placeholder="Cole JSON, CSV ou XML..."></textarea><div class="devtools-row"><label class="dev-label" for="dev-data-output">Resultado</label><button type="button" class="secondary-btn" id="dev-data-copy">Copiar resultado</button></div><textarea id="dev-data-output" rows="9" readonly spellcheck="false"></textarea><div id="dev-data-status" class="dev-status" role="status"></div></section>
         </div>
+
     </div>
     <div class="lab-splitter" id="lab-html-splitter" role="separator" aria-orientation="vertical" aria-label="Arraste para ajustar editor e pré-visualização" tabindex="0"><span></span></div>
     <div class="output-pane">
@@ -1839,7 +1850,17 @@ th, td { padding: 8px 12px; border: 1px solid rgba(0, 212, 255, 0.3); text-align
 th { background: rgba(0, 212, 255, 0.1); color: #00d4ff; }
 </style>
 ${extraHead}
-</head>
+<style id="devtools-styles">
+#devtools-container{display:none;flex:1;flex-direction:column;overflow-y:auto;padding:18px;gap:14px;min-height:0}
+#devtools-container.active{display:flex}.devtools-heading h2{font-size:1.15rem;color:var(--text);margin-bottom:5px}.devtools-heading p{font-size:.82rem;color:var(--text-dim);line-height:1.5}
+.devtools-tabs{display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:10px}.devtab{background:rgba(7,11,20,.7);border:1px solid var(--border);color:var(--text-dim);border-radius:8px;padding:9px 11px;cursor:pointer;font-size:12px}.devtab.active{color:#a3e635;border-color:#84cc16;background:rgba(132,204,22,.1)}
+.devpanel{display:none;flex-direction:column;gap:10px;min-width:0}.devpanel.active{display:flex}.devtools-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.devtools-row label,.dev-label{font-size:12px;color:var(--text-dim);font-weight:600}
+.devtools-row select,.devtools-row input,.devpanel>input{background:#080d14;color:var(--text);border:1px solid var(--border-strong);border-radius:7px;padding:9px;min-width:100px}
+.devpanel textarea{width:100%;min-height:120px;resize:vertical;padding:11px;border:1px solid var(--border);border-radius:8px;background:rgba(7,11,20,.88);color:#c8f7a0;font:12px/1.55 'JetBrains Mono',monospace;outline:none}.devpanel textarea:focus,.devpanel input:focus{border-color:var(--primary)}
+.devtools-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dev-status{font-size:12px;color:var(--success);min-height:18px}.dev-result{padding:12px;border:1px solid var(--border);border-radius:8px;background:rgba(7,11,20,.55);font:12px/1.6 'JetBrains Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:44px;color:var(--text)}
+.dev-diff-added{color:#86efac;background:rgba(34,197,94,.08)}.dev-diff-removed{color:#fca5a5;background:rgba(239,68,68,.08)}
+@media(max-width:650px){.devtools-grid2{grid-template-columns:1fr}#devtools-container{padding:12px}.devtools-tabs button{flex:1}}
+</style></head>
 <body>
 <div class="demo">
 <h2>${title}</h2>
@@ -2806,6 +2827,7 @@ function switchMode(lang) {
     const qrEl = document.getElementById('qr-container');
     const netEl = document.getElementById('network-container');
     const image64El = document.getElementById('imagebase64-container');
+    const devtoolsEl = document.getElementById('devtools-container');
     const iframe = document.getElementById('output');
     const con = document.getElementById('console-output');
     const qrOut = document.getElementById('qr-output');
@@ -2825,6 +2847,7 @@ function switchMode(lang) {
     qrEl.classList.remove('active');
     netEl.classList.remove('active');
     image64El.classList.remove('active');
+    devtoolsEl.classList.remove('active');
     document.body.classList.remove('lab-imagebase64-active');
     
     iframe.style.display = 'none';
@@ -2840,6 +2863,7 @@ function switchMode(lang) {
         iframe.style.display = 'block'; renderLibrary(document.getElementById('library-search').value); return;
     }
     if (lang === 'imagebase64') { image64El.classList.add('active'); document.body.classList.add('lab-imagebase64-active'); title.textContent='🖼️ Imagem para Base64'; outputTitle.textContent='Conversão local'; return; }
+    if (lang === 'devtools') { devtoolsEl.classList.add('active'); title.textContent='🧰 Ferramentas de Programação'; outputTitle.textContent='Utilitários de desenvolvimento'; return; }
     if (lang === 'qr') {
         qrEl.classList.add('active'); title.textContent = '📱 Gerador de QR Code'; outputTitle.textContent = '📱 QR Code';
         qrOut.classList.add('active'); generateQR(); return;
@@ -2882,7 +2906,7 @@ updateSavedBadge();
 <script id="lab-modern-controller">
 (function(){
   const q=s=>document.querySelector(s), qa=s=>Array.from(document.querySelectorAll(s));
-  const names={home:"Visão geral",html:"Editor HTML",python:"Editor Python",generator:"Geradores",network:"Redes e IP",imagebase64:"Imagem para Base64",qr:"QR Code",library:"Meus projetos",settings:"Configurações"};
+  const names={home:"Visão geral",html:"Editor HTML",python:"Editor Python",generator:"Geradores",network:"Redes e IP",devtools:"Ferramentas de programação",imagebase64:"Imagem para Base64",qr:"QR Code",library:"Meus projetos",settings:"Configurações"};
   const keys={favorites:"lab_ui_favorites_v1",recent:"lab_ui_recent_v1",prefs:"lab_ui_prefs_v1"};
   const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}};
   let favorites=read(keys.favorites,[]),recent=read(keys.recent,[]),prefs=read(keys.prefs,{});
