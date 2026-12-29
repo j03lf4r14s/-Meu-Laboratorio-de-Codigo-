@@ -1034,13 +1034,30 @@ function downloadQR() {
     }
 }
 async function copyQR() {
-    const c = document.querySelector('#qr-canvas-wrap canvas');
-    if (!c) { alert('Gere um QR primeiro.'); return; }
+    let canvas = document.querySelector('#qr-canvas-wrap canvas');
+    const imageEl = document.querySelector('#qr-canvas-wrap img');
+    if (!canvas && imageEl && imageEl.src) {
+        try {
+            const image = new Image();
+            image.src = imageEl.src;
+            if (image.decode) await image.decode();
+            else await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; });
+            canvas = document.createElement('canvas');
+            canvas.width = image.naturalWidth || image.width;
+            canvas.height = image.naturalHeight || image.height;
+            canvas.getContext('2d').drawImage(image, 0, 0);
+        } catch (e) {
+            alert('Não foi possível preparar a imagem do QR para copiar. Use Baixar PNG.');
+            return;
+        }
+    }
+    if (!canvas) { alert('Gere um QR primeiro.'); return; }
     try {
-        const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+        if (!navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem === 'undefined') throw new Error('Clipboard de imagem indisponível');
+        const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Falha ao gerar PNG')), 'image/png'));
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
         flashBtn('qr-copy', '✓ Copiado');
-    } catch (e) { if (confirm('Não foi possível copiar. Baixar PNG?')) downloadQR(); }
+    } catch (e) { if (confirm('Não foi possível copiar a imagem. Baixar PNG?')) downloadQR(); }
 }
 let qrTimer;
 function debounceQR() { clearTimeout(qrTimer); qrTimer = setTimeout(generateQR, 250); }
@@ -1339,12 +1356,12 @@ function analyzeNetwork() {
     }
     
     if (cidrInput.startsWith('/')) cidrInput = cidrInput.substring(1);
-    const cidr = parseInt(cidrInput, 10);
+    const cidr = Number(cidrInput);
 
     if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(ipStr)) { alert('Endereço IP inválido.'); return; }
     const octets = ipStr.split('.').map(Number);
-    if (octets.some(o => o < 0 || o > 255)) { alert('Cada octeto do IP deve estar entre 0 e 255.'); return; }
-    if (isNaN(cidr) || cidr < 0 || cidr > 32) { alert('Máscara CIDR deve ser entre 0 e 32.'); return; }
+    if (octets.some(o => !Number.isInteger(o) || o < 0 || o > 255)) { alert('Cada octeto do IP deve estar entre 0 e 255.'); return; }
+    if (!/^(?:[0-9]|[12][0-9]|3[0-2])$/.test(cidrInput)) { alert('Máscara CIDR deve ser um número inteiro entre 0 e 32.'); return; }
 
     const ipInt = ipToInt(ipStr);
     const maskInt = cidrToMask(cidr);
