@@ -1332,147 +1332,85 @@ function isPrivateIp(int) {
     return false;
 }
 
+function parseNetworkInput() {
+    const rawIp = document.getElementById('net-ip').value.trim();
+    let cidrText = document.getElementById('net-cidr').value.trim();
+    let ip = rawIp;
+    if (rawIp.includes('/')) {
+        const parts = rawIp.split('/');
+        if (parts.length !== 2 || !parts[1].trim()) throw new Error('Informe o IP/CIDR no formato 192.168.1.10/24.');
+        ip = parts[0].trim();
+        cidrText = parts[1].trim();
+    }
+    cidrText = cidrText.replace(/^\/+/, '');
+    if (!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(ip)) throw new Error('Endereço IPv4 inválido. Exemplo: 192.168.1.10.');
+    const octets = ip.split('.').map(Number);
+    if (octets.some(o => !Number.isInteger(o) || o < 0 || o > 255)) throw new Error('Cada octeto do IP deve estar entre 0 e 255.');
+    if (!/^(?:[0-9]|[12][0-9]|3[0-2])$/.test(cidrText)) throw new Error('O CIDR deve ser um número inteiro entre /0 e /32.');
+    return { ip, cidr: Number(cidrText), ipInt: ipToInt(ip) };
+}
 document.getElementById('net-suggest-btn').onclick = () => {
-    let ipStr = document.getElementById('net-ip').value.trim();
-    if (ipStr.includes('/')) ipStr = ipStr.split('/')[0];
-    
-    if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(ipStr)) { alert('Digite um IP válido primeiro.'); return; }
-    const octets = ipStr.split('.').map(Number);
-    if (octets.some(o => o < 0 || o > 255)) { alert('IP inválido.'); return; }
-
-    const ipInt = ipToInt(ipStr);
-    const cls = getIpClass(ipInt);
-    
-    document.getElementById('net-cidr').value = '/' + cls.defaultCidr;
-    document.getElementById('net-analyze-btn').click();
+    try {
+        const raw = document.getElementById('net-ip').value.trim().split('/')[0].trim();
+        if (!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(raw) || raw.split('.').some(o => Number(o) > 255)) throw new Error('Digite um endereço IPv4 válido para sugerir o CIDR.');
+        const cls = getIpClass(ipToInt(raw));
+        if (cls.class === 'D' || cls.class === 'E') throw new Error('IPs das Classes D e E não usam máscara padrão de host. Informe manualmente um CIDR entre /0 e /32.');
+        document.getElementById('net-cidr').value = '/' + cls.defaultCidr;
+        analyzeNetwork();
+    } catch (error) { alert(error.message); }
 };
-
 function analyzeNetwork() {
-    const ipInput = document.getElementById('net-ip').value.trim();
-    let cidrInput = document.getElementById('net-cidr').value.trim();
     const alertsDiv = document.getElementById('net-alerts');
     alertsDiv.innerHTML = '';
-    
-    let ipStr = ipInput;
-    if (ipInput.includes('/')) {
-        const parts = ipInput.split('/');
-        ipStr = parts[0];
-        cidrInput = parts[1];
+    let parsed;
+    try { parsed = parseNetworkInput(); }
+    catch (error) {
+        alertsDiv.innerHTML = '<div class="net-alert warning"><span>⚠️</span><div>' + escapeHtml(error.message) + '</div></div>';
+        document.getElementById('domain-output').style.display = 'none';
+        document.getElementById('network-output').classList.add('active');
+        return;
     }
-    
-    if (cidrInput.startsWith('/')) cidrInput = cidrInput.substring(1);
-    const cidr = Number(cidrInput);
-
-    if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(ipStr)) { alert('Endereço IP inválido.'); return; }
-    const octets = ipStr.split('.').map(Number);
-    if (octets.some(o => !Number.isInteger(o) || o < 0 || o > 255)) { alert('Cada octeto do IP deve estar entre 0 e 255.'); return; }
-    if (!/^(?:[0-9]|[12][0-9]|3[0-2])$/.test(cidrInput)) { alert('Máscara CIDR deve ser um número inteiro entre 0 e 32.'); return; }
-
-    const ipInt = ipToInt(ipStr);
+    const { ip, cidr, ipInt } = parsed;
     const maskInt = cidrToMask(cidr);
     const networkInt = (ipInt & maskInt) >>> 0;
     const broadcastInt = (networkInt | (~maskInt)) >>> 0;
-    
+    const wildcardInt = (~maskInt) >>> 0;
+    const networkAddress = intToIp(networkInt);
+    const broadcastAddress = intToIp(broadcastInt);
     const cls = getIpClass(ipInt);
-    
     if (ipInt !== networkInt) {
-        alertsDiv.innerHTML += `
-            <div class="net-alert warning">
-                <span>⚠️</span>
-                <div><strong>Atenção: Este não é um endereço de rede.</strong><br>
-                O IP <code>${ipStr}</code> pertence à rede <code>${intToIp(networkInt)}/${cidr}</code>. 
-                O endereço de rede real é <code>${intToIp(networkInt)}</code>.</div>
-            </div>
-        `;
+        alertsDiv.innerHTML += '<div class="net-alert warning"><span>⚠️</span><div><strong>O IP informado não é o endereço inicial da rede.</strong><br>O endereço <code>' + escapeHtml(ip) + '</code> pertence à rede <code>' + networkAddress + '/' + cidr + '</code>. O endereço de rede é <code>' + networkAddress + '</code>.</div></div>';
     }
-    
-    if (ipInt === broadcastInt && cidr < 31) {
-        alertsDiv.innerHTML += `
-            <div class="net-alert warning">
-                <span>⚠️</span>
-                <div><strong>Este é o endereço de Broadcast!</strong><br>
-                O IP <code>${ipStr}</code> é o endereço de broadcast da rede. Ele não pode ser usado como host.</div>
-            </div>
-        `;
+    if (ipInt === broadcastInt && cidr < 31) alertsDiv.innerHTML += '<div class="net-alert warning"><span>⚠️</span><div><strong>Este IP é o endereço de broadcast.</strong><br>Ele não pode ser atribuído a um dispositivo.</div></div>';
+    if (cidr !== cls.defaultCidr && cls.class !== 'D' && cls.class !== 'E') {
+        const type = cidr > cls.defaultCidr ? 'sub-rede' : 'super-rede';
+        alertsDiv.innerHTML += '<div class="net-alert info"><span>ℹ️</span><div><strong>Máscara diferente do padrão histórico da Classe ' + cls.class + '.</strong><br>O padrão histórico é <code>/' + cls.defaultCidr + '</code>; você está usando <code>/' + cidr + '</code>, criando uma <strong>' + type + '</strong>.</div></div>';
     }
-    
-    if (cidr !== cls.defaultCidr) {
-        let type = cidr > cls.defaultCidr ? "Subnet (Sub-rede)" : "Supernet (Super-rede)";
-        alertsDiv.innerHTML += `
-            <div class="net-alert info">
-                <span>ℹ️</span>
-                <div><strong>Máscara fora do padrão da Classe ${cls.class}.</strong><br>
-                A máscara padrão para um IP Classe ${cls.class} é <code>/${cls.defaultCidr}</code>. 
-                Você está usando <code>/${cidr}</code>, o que cria uma <strong>${type}</strong>.</div>
-            </div>
-        `;
-    }
-
+    const totalHosts = 2 ** (32 - cidr);
+    let usableHosts = Math.max(0, totalHosts - 2);
     let firstHostInt = networkInt + 1;
     let lastHostInt = broadcastInt - 1;
-    
-    let totalHosts = Math.pow(2, 32 - cidr);
-    let usableHosts = totalHosts - 2;
-    
-    if (cidr === 32) { firstHostInt = lastHostInt = networkInt; totalHosts = 1; usableHosts = 1; }
-    else if (cidr === 31) { firstHostInt = networkInt; lastHostInt = broadcastInt; totalHosts = 2; usableHosts = 2; }
-    else if (usableHosts < 0) { usableHosts = 0; }
-
-    const isPrivate = isPrivateIp(ipInt);
-    
+    if (cidr === 32) { usableHosts = 1; firstHostInt = networkInt; lastHostInt = networkInt; }
+    if (cidr === 31) { usableHosts = 2; firstHostInt = networkInt; lastHostInt = broadcastInt; }
+    const privateRanges = isPrivateIp(ipInt);
     const grid = document.getElementById('net-res-grid');
-    grid.innerHTML = `
-        <div class="net-res-card">
-            <div class="net-res-label">Endereço de Rede</div>
-            <div class="net-res-value">${intToIp(networkInt)}</div>
-            <div class="net-res-sub">${intToBinary(networkInt)}</div>
-        </div>
-        <div class="net-res-card">
-            <div class="net-res-label">Endereço de Broadcast</div>
-            <div class="net-res-value">${intToIp(broadcastInt)}</div>
-            <div class="net-res-sub">${intToBinary(broadcastInt)}</div>
-        </div>
-        <div class="net-res-card">
-            <div class="net-res-label">Máscara de Sub-rede</div>
-            <div class="net-res-value">${intToIp(maskInt)}</div>
-            <div class="net-res-sub">/${cidr}</div>
-        </div>
-        <div class="net-res-card">
-            <div class="net-res-label">Wildcard (Inverso)</div>
-            <div class="net-res-value">${intToIp((~maskInt) >>> 0)}</div>
-            <div class="net-res-sub">0.0.0.0 - ${intToIp(~maskInt)}</div>
-        </div>
-        <div class="net-res-card">
-            <div class="net-res-label">Primeiro IP Válido</div>
-            <div class="net-res-value" style="color:#22c55e;">${intToIp(firstHostInt)}</div>
-            <div class="net-res-sub">Host inicial</div>
-        </div>
-        <div class="net-res-card">
-            <div class="net-res-label">Último IP Válido</div>
-            <div class="net-res-value" style="color:#22c55e;">${intToIp(lastHostInt)}</div>
-            <div class="net-res-sub">Host final</div>
-        </div>
-        <div class="net-res-card">
-            <div class="net-res-label">Total de Hosts</div>
-            <div class="net-res-value" style="color:#a855f7;">${totalHosts.toLocaleString('pt-BR')}</div>
-            <div class="net-res-sub">${usableHosts.toLocaleString('pt-BR')} utilizáveis</div>
-        </div>
-        <div class="net-res-card">
-            <div class="net-res-label">Detalhes Adicionais</div>
-            <div class="net-res-value">Classe ${cls.class}</div>
-            <div class="net-res-sub">
-                <span class="net-badge ${isPrivate ? 'private' : 'public'}">
-                    ${isPrivate ? 'IP Privado' : 'IP Público'}
-                </span>
-            </div>
-        </div>
-    `;
-    
+    grid.innerHTML = [
+        '<div class="net-res-card"><div class="net-res-label">Endereço de Rede</div><div class="net-res-value">' + networkAddress + '</div><div class="net-res-sub">' + intToBinary(networkInt) + '</div></div>',
+        '<div class="net-res-card"><div class="net-res-label">Endereço de Broadcast</div><div class="net-res-value">' + broadcastAddress + '</div><div class="net-res-sub">' + intToBinary(broadcastInt) + '</div></div>',
+        '<div class="net-res-card"><div class="net-res-label">Máscara de Sub-rede</div><div class="net-res-value">' + intToIp(maskInt) + '</div><div class="net-res-sub">Prefixo /' + cidr + '</div></div>',
+        '<div class="net-res-card"><div class="net-res-label">Wildcard (Inverso)</div><div class="net-res-value">' + intToIp(wildcardInt) + '</div><div class="net-res-sub">Máscara inversa da rede</div></div>',
+        '<div class="net-res-card"><div class="net-res-label">Primeiro IP Utilizável</div><div class="net-res-value" style="color:#22c55e;">' + intToIp(firstHostInt) + '</div><div class="net-res-sub">Início da faixa de hosts</div></div>',
+        '<div class="net-res-card"><div class="net-res-label">Último IP Utilizável</div><div class="net-res-value" style="color:#22c55e;">' + intToIp(lastHostInt) + '</div><div class="net-res-sub">Final da faixa de hosts</div></div>',
+        '<div class="net-res-card"><div class="net-res-label">Total de Endereços</div><div class="net-res-value" style="color:#a855f7;">' + totalHosts.toLocaleString('pt-BR') + '</div><div class="net-res-sub">' + usableHosts.toLocaleString('pt-BR') + ' utilizáveis</div></div>',
+        '<div class="net-res-card"><div class="net-res-label">Tamanho do Bloco</div><div class="net-res-value">' + totalHosts.toLocaleString('pt-BR') + '</div><div class="net-res-sub">Endereços IPv4 no bloco</div></div>',
+        '<div class="net-res-card"><div class="net-res-label">Classificação</div><div class="net-res-value">Classe ' + cls.class + '</div><div class="net-res-sub"><span class="net-badge ' + (privateRanges ? 'private' : 'public') + '">' + (privateRanges ? 'IP Privado / Especial' : 'IP Público') + '</span></div></div>'
+    ].join('');
     document.getElementById('domain-output').style.display = 'none';
     document.getElementById('network-output').classList.add('active');
 }
-
 document.getElementById('net-analyze-btn').onclick = analyzeNetwork;
+document.getElementById('net-ip').addEventListener('keydown', e => { if (e.key === 'Enter') analyzeNetwork(); });
+document.getElementById('net-cidr').addEventListener('keydown', e => { if (e.key === 'Enter') analyzeNetwork(); });
 
 /* ==== TABELA DE SUB-REDES (CIDR) ==== */
 const cidrData = [
@@ -1527,74 +1465,39 @@ renderCidrTable();
 /* ==== CONVERSOR DE DOMÍNIO PARA IP ==== */
 async function convertDomains() {
     const input = document.getElementById('domain-input').value;
-    const domains = input.split('\n').map(d => d.trim()).filter(d => d.length > 0);
-    
-    if(!domains.length) { alert('Insira pelo menos um domínio.'); return; }
-
+    const domains = [...new Set(input.split(/\r?\n/).map(d => d.trim().toLowerCase()).filter(Boolean))];
     const btn = document.getElementById('domain-convert-btn');
+    const domainOut = document.getElementById('domain-output');
+    const grid = document.getElementById('domain-res-grid');
+    if (!domains.length) { alert('Insira pelo menos um domínio, um por linha.'); return; }
+    const validDomain = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))+$/i;
+    const invalid = domains.filter(domain => !validDomain.test(domain));
+    if (invalid.length) { alert('Confira os domínios inválidos: ' + invalid.join(', ')); return; }
     btn.disabled = true;
     btn.textContent = '⏳ Consultando DNS...';
-
     document.getElementById('network-output').classList.remove('active');
-    const domainOut = document.getElementById('domain-output');
     domainOut.style.display = 'flex';
-    const grid = document.getElementById('domain-res-grid');
-    grid.innerHTML = '<p style="padding:20px; text-align:center; color:var(--text-dim);">Consultando servidores DNS...</p>';
-
-    const results = [];
-    
-    // Consulta usando Cloudflare DoH (Suporta CORS para o navegador)
-    await Promise.all(domains.map(async (domain) => {
-        try {
-            const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=A`, {
-                headers: { 'accept': 'application/dns-json' }
-            });
-            const data = await res.json();
-            
-            if (data.Answer && data.Answer.length > 0) {
-                // Filtra apenas registros do tipo A (IPs IPv4)
-                const ips = data.Answer.filter(a => a.type === 1).map(a => a.data).join(', ');
-                if (ips) {
-                    results.push({ domain, ip: ips, status: 'ok' });
-                } else {
-                    results.push({ domain, ip: 'Sem IP (Apenas CNAME)', status: 'error' });
-                }
-            } else {
-                results.push({ domain, ip: 'Não encontrado', status: 'error' });
-            }
-        } catch (e) {
-            results.push({ domain, ip: 'Erro na consulta', status: 'error' });
-        }
-    }));
-
-    // Mantém a ordem em que os domínios foram digitados
-    results.sort((a, b) => domains.indexOf(a.domain) - domains.indexOf(b.domain));
-
-    grid.innerHTML = `
-        <table class="net-table">
-            <thead>
-                <tr>
-                    <th>Domínio</th>
-                    <th>Endereço IP</th>
-                    <th style="text-align:right;">Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                ${results.map(r => `
-                    <tr>
-                        <td style="color:var(--text);">${escapeHtml(r.domain)}</td>
-                        <td style="color:var(--primary); font-weight:600;">${escapeHtml(r.ip)}</td>
-                        <td style="text-align:right; color:${r.status === 'ok' ? '#22c55e' : '#ef4444'};">
-                            ${r.status === 'ok' ? '✅ OK' : '❌ Falha'}
-                        </td>
-                    </tr>
-                `).join('')}
-            </tbody>
-        </table>
-    `;
-
-    btn.disabled = false;
-    btn.textContent = '🔄 Converter Domínios';
+    grid.innerHTML = '<p style="padding:20px;text-align:center;color:var(--text-dim);">Consultando registros DNS IPv4...</p>';
+    try {
+        const results = await Promise.all(domains.map(async domain => {
+            try {
+                const response = await fetch('https://cloudflare-dns.com/dns-query?name=' + encodeURIComponent(domain) + '&type=A', { headers: { accept: 'application/dns-json' } });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const data = await response.json();
+                const answers = Array.isArray(data.Answer) ? data.Answer : [];
+                const ips = [...new Set(answers.filter(a => a.type === 1).map(a => a.data))];
+                if (ips.length) return { domain, ip: ips.join(', '), status: 'ok', detail: 'Registro A encontrado' };
+                if (data.Status === 3) return { domain, ip: 'Domínio não encontrado (NXDOMAIN)', status: 'error', detail: 'DNS NXDOMAIN' };
+                return { domain, ip: 'Nenhum registro IPv4 (A) encontrado', status: 'error', detail: 'Sem registro A' };
+            } catch (error) { return { domain, ip: 'Falha na consulta DNS', status: 'error', detail: error.message }; }
+        }));
+        grid.innerHTML = '<table class="net-table"><thead><tr><th>Domínio</th><th>Endereço IPv4</th><th style="text-align:right;">Status</th></tr></thead><tbody>' +
+            results.map(r => '<tr><td style="color:var(--text);">' + escapeHtml(r.domain) + '</td><td style="color:var(--primary);font-weight:600;">' + escapeHtml(r.ip) + '</td><td style="text-align:right;color:' + (r.status === 'ok' ? '#22c55e' : '#ef4444') + ';" title="' + escapeHtml(r.detail) + '">' + (r.status === 'ok' ? '✅ OK' : '❌ Falha') + '</td></tr>').join('') +
+            '</tbody></table>';
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '🔄 Converter Domínios';
+    }
 }
 
 document.getElementById('domain-convert-btn').onclick = convertDomains;
