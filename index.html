@@ -202,6 +202,24 @@ h1{font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:10px;le
  body.lab-sidebar-collapsed .lab-workspace-open .container{left:76px!important;right:0!important;width:auto!important}
  body.lab-sidebar-collapsed .lab-workspace-open .editor-pane,body.lab-sidebar-collapsed .lab-workspace-open .output-pane{min-width:0!important}
 }
+
+/* TODAS AS FERRAMENTAS: workspace acompanha a sidebar recolhida */
+@media(min-width:701px){
+ body.lab-sidebar-collapsed.lab-workspace-open .container{
+  left:76px!important;right:0!important;width:auto!important;
+  max-width:none!important;margin:0!important;
+ }
+ body.lab-sidebar-collapsed.lab-workspace-open .editor-pane,
+ body.lab-sidebar-collapsed.lab-workspace-open .output-pane,
+ body.lab-sidebar-collapsed.lab-workspace-open #generator-container,
+ body.lab-sidebar-collapsed.lab-workspace-open #qr-container{
+  min-width:0!important;max-width:100%!important;
+ }
+ body.lab-sidebar-collapsed.lab-workspace-open .editor-pane,
+ body.lab-sidebar-collapsed.lab-workspace-open .output-pane{
+  flex-shrink:1!important;
+ }
+}
 </style>
 
 <style id="lab-modern-ui">
