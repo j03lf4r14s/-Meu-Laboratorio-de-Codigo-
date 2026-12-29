@@ -216,6 +216,35 @@ body>header{display:none!important}
 .lab-side-foot{border-top:1px solid rgba(255,255,255,.07);padding:14px 8px 0;color:#69737E;font-size:11px;line-height:1.6}
 .lab-topbar{position:fixed;z-index:1100;top:0;left:258px;right:0;height:68px;display:flex;align-items:center;gap:16px;padding:0 26px;background:rgba(13,17,20,.92);border-bottom:1px solid rgba(255,255,255,.07);backdrop-filter:blur(18px)}
 .lab-menu-toggle{display:none;background:#1B2228;border:1px solid #303941;color:#E5E7EB;border-radius:9px;width:38px;height:38px;font-size:18px;cursor:pointer}
+.lab-brand-text{min-width:0;flex:1}
+.lab-sidebar-collapse{flex:0 0 30px;width:30px;height:30px;border:1px solid #303941;border-radius:8px;background:#1B2228;color:#A3E635;font-size:22px;line-height:1;cursor:pointer;transition:.2s}
+.lab-sidebar-collapse:hover{background:#28351D;border-color:#A3E635}
+body.lab-sidebar-collapsed .lab-sidebar{width:76px;padding:20px 10px}
+body.lab-sidebar-collapsed .lab-brand{justify-content:center;padding:2px 0 18px;flex-wrap:wrap;gap:8px}
+body.lab-sidebar-collapsed .lab-brand-text,body.lab-sidebar-collapsed .lab-nav-label,body.lab-sidebar-collapsed .lab-side-foot{display:none}
+body.lab-sidebar-collapsed .lab-brand-mark{flex:0 0 38px}
+body.lab-sidebar-collapsed .lab-sidebar-collapse{margin:0 auto;transform:rotate(180deg)}
+body.lab-sidebar-collapsed .lab-nav button{justify-content:center;padding:11px 6px;font-size:0;gap:0}
+body.lab-sidebar-collapsed .lab-nav .lab-nav-icon{width:auto;font-size:19px}
+body.lab-sidebar-collapsed .lab-topbar{left:76px}
+body.lab-sidebar-collapsed .lab-dashboard,body.lab-sidebar-collapsed .lab-settings{left:76px}
+body.lab-sidebar-collapsed .lab-workspace-open .container{left:76px!important}
+@media(max-width:900px) and (min-width:701px){
+ body.lab-sidebar-collapsed .lab-topbar{left:76px}
+ body.lab-sidebar-collapsed .lab-dashboard,body.lab-sidebar-collapsed .lab-settings{left:76px}
+ body.lab-sidebar-collapsed .lab-workspace-open .container{left:76px!important}
+}
+@media(max-width:700px){
+ .lab-sidebar-collapse{display:none!important}
+ body.lab-sidebar-collapsed .lab-sidebar{width:275px;padding:20px 14px;transform:translateX(-102%)}
+ body.lab-sidebar-collapsed .lab-sidebar.open{transform:translateX(0)}
+ body.lab-sidebar-collapsed .lab-brand{justify-content:flex-start;padding:2px 8px 18px}
+ body.lab-sidebar-collapsed .lab-brand-text,body.lab-sidebar-collapsed .lab-nav-label,body.lab-sidebar-collapsed .lab-side-foot{display:initial}
+ body.lab-sidebar-collapsed .lab-nav button{justify-content:flex-start;padding:10px 11px;font-size:13px;gap:11px}
+ body.lab-sidebar-collapsed .lab-nav .lab-nav-icon{width:20px;font-size:16px}
+ body.lab-sidebar-collapsed .lab-topbar,body.lab-sidebar-collapsed .lab-dashboard,body.lab-sidebar-collapsed .lab-settings{left:0}
+ body.lab-sidebar-collapsed .lab-workspace-open .container{left:0!important}
+}
 .lab-crumb{font-size:13px;color:#9CA3AF;white-space:nowrap}.lab-crumb strong{color:#F9FAFB}
 .lab-top-search{margin-left:auto;max-width:340px;width:100%;position:relative}
 .lab-top-search input,.lab-search input{width:100%;background:#171B20;border:1px solid #303941;border-radius:10px;color:#F9FAFB;padding:11px 14px 11px 38px;font:13px Inter,sans-serif;outline:none}
@@ -335,7 +364,7 @@ body.lab-active-html #editor-container{flex:1;min-height:0}
 <canvas id="bg-canvas"></canvas>
 
 <aside class="lab-sidebar" id="lab-sidebar">
-  <div class="lab-brand"><div class="lab-brand-mark">⌘</div><div><strong>MEU LABORATÓRIO</strong><small>AMBIENTE DE CÓDIGO</small></div></div>
+  <div class="lab-brand"><div class="lab-brand-mark">⌘</div><div class="lab-brand-text"><strong>MEU LABORATÓRIO</strong><small>AMBIENTE DE CÓDIGO</small></div><button class="lab-sidebar-collapse" id="lab-sidebar-collapse" type="button" aria-label="Recolher menu lateral" title="Recolher menu">‹</button></div>
   <nav class="lab-nav" aria-label="Navegação principal">
     <div class="lab-nav-label">PRINCIPAL</div>
     <button class="active" data-view="home"><span class="lab-nav-icon">▦</span>Visão geral</button>
@@ -2665,6 +2694,22 @@ updateSavedBadge();
     c.querySelector(".lab-fav").addEventListener("click",e=>{e.stopPropagation();const id=e.currentTarget.dataset.fav;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];save(keys.favorites,favorites);renderMeta();toast(favorites.includes(id)?"Adicionada aos favoritos":"Removida dos favoritos")});
   });
   q("#lab-menu-toggle").addEventListener("click",()=>{q("#lab-sidebar").classList.toggle("open");q("#lab-mobile-backdrop").classList.toggle("show")});
+  const sidebarCollapse=q("#lab-sidebar-collapse");
+  const sidebarPrefKey="lab_sidebar_collapsed_v1";
+  const applySidebarState=collapsed=>{
+    document.body.classList.toggle("lab-sidebar-collapsed",collapsed);
+    if(sidebarCollapse){
+      sidebarCollapse.setAttribute("aria-label",collapsed?"Expandir menu lateral":"Recolher menu lateral");
+      sidebarCollapse.title=collapsed?"Expandir menu":"Recolher menu";
+      sidebarCollapse.textContent=collapsed?"›":"‹";
+    }
+    try{localStorage.setItem(sidebarPrefKey,collapsed?"1":"0")}catch(e){}
+    setTimeout(()=>{if(typeof editor!=="undefined"&&editor&&typeof editor.layout==="function")editor.layout()},280);
+  };
+  let sidebarStartsCollapsed=false;
+  try{sidebarStartsCollapsed=localStorage.getItem(sidebarPrefKey)==="1"}catch(e){}
+  applySidebarState(sidebarStartsCollapsed);
+  sidebarCollapse?.addEventListener("click",()=>applySidebarState(!document.body.classList.contains("lab-sidebar-collapsed")));
   q("#lab-mobile-backdrop").addEventListener("click",closeMenu);
   q("#lab-dashboard-search").addEventListener("input",e=>filterCards(e.target.value));
   q("#lab-global-search").addEventListener("input",e=>{const query=e.target.value;openView("home");q("#lab-dashboard-search").value=query;filterCards(query);q("#lab-dashboard-search").focus()});
