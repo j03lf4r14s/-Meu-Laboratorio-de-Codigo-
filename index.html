@@ -319,9 +319,9 @@ body.lab-active-html .lab-splitter:before{content:"";position:absolute;inset:0 4
 body.lab-active-html .lab-splitter span{position:relative;width:3px;height:42px;border-radius:4px;background:#718044;box-shadow:0 0 0 3px #090B0D}
 body.lab-active-html .lab-splitter:hover:before,body.lab-active-html .lab-splitter:focus:before{background:#35451D}
 body.lab-active-html .lab-splitter:hover span,body.lab-active-html .lab-splitter:focus span{background:#A3E635}
-body.lab-active-html .lab-workspace-open .editor-pane,body.lab-active-html .lab-workspace-open .output-pane{flex:0 0 auto!important;width:auto!important;min-width:0!important}
-body.lab-active-html .lab-workspace-open .editor-pane{width:var(--lab-editor-width,50%)!important;flex:0 0 var(--lab-editor-width,50%)!important}
-body.lab-active-html .lab-workspace-open .output-pane{width:var(--lab-output-width,calc(50% - 12px))!important;flex:1 1 0!important}
+body.lab-active-html .lab-workspace-open .editor-pane,body.lab-active-html .lab-workspace-open .output-pane{min-width:0!important;max-width:none!important;flex-grow:0!important;flex-shrink:0!important}
+body.lab-active-html .lab-workspace-open .editor-pane{width:calc(var(--lab-editor-width,50%) - 6px)!important;flex-basis:calc(var(--lab-editor-width,50%) - 6px)!important}
+body.lab-active-html .lab-workspace-open .output-pane{width:calc(var(--lab-output-width,50%) - 6px)!important;flex-basis:calc(var(--lab-output-width,50%) - 6px)!important}
 body.lab-active-html #editor-container{flex:1;min-height:0}
 @media(max-width:700px){
  body.lab-active-html .lab-splitter{display:none!important}
@@ -2706,6 +2706,20 @@ updateSavedBadge();
     if (typeof editor !== "undefined" && editor && typeof editor.layout === "function") editor.layout();
   }
 
+  function updateWidthFromPointer(clientX) {
+    const container = split.parentElement;
+    if (!container || window.innerWidth <= 700) return;
+    const rect = container.getBoundingClientRect();
+    const style = getComputedStyle(container);
+    const paddingLeft = parseFloat(style.paddingLeft) || 0;
+    const paddingRight = parseFloat(style.paddingRight) || 0;
+    const borderLeft = parseFloat(style.borderLeftWidth) || 0;
+    const available = container.clientWidth - paddingLeft - paddingRight - split.offsetWidth;
+    if (available <= 0) return;
+    const left = rect.left + borderLeft + paddingLeft;
+    setWidth(((clientX - left) / available) * 100);
+  }
+
   let initial = 50;
   try { initial = Number(localStorage.getItem("lab_html_split_width")) || 50; } catch (e) {}
   setWidth(initial);
@@ -2729,17 +2743,17 @@ updateSavedBadge();
   split.addEventListener("pointerdown", (event) => {
     if (window.innerWidth <= 700) return;
     dragging = true;
-    split.setPointerCapture(event.pointerId);
+    split.focus();
+    try { split.setPointerCapture(event.pointerId); } catch (e) {}
+    updateWidthFromPointer(event.clientX);
     event.preventDefault();
   });
-  split.addEventListener("pointermove", (event) => {
-    if (!dragging) return;
-    const rect = split.parentElement.getBoundingClientRect();
-    if (rect.width) setWidth(((event.clientX - rect.left) / rect.width) * 100);
+  window.addEventListener("pointermove", (event) => {
+    if (dragging) updateWidthFromPointer(event.clientX);
   });
   const stopDragging = () => { dragging = false; };
-  split.addEventListener("pointerup", stopDragging);
-  split.addEventListener("pointercancel", stopDragging);
+  window.addEventListener("pointerup", stopDragging);
+  window.addEventListener("pointercancel", stopDragging);
   split.addEventListener("lostpointercapture", stopDragging);
   split.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
