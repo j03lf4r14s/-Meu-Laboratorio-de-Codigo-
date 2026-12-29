@@ -195,10 +195,141 @@ h1{font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:10px;le
 .net-table td:nth-child(3), .net-table td:nth-child(4) { text-align: right; }
 .net-table tr:last-child td { border-bottom: none; }
 </style>
+
+<style id="lab-modern-ui">
+:root{--bg-0:#090B0D;--surface:#171B20;--border:rgba(163,230,53,.15);--border-strong:rgba(163,230,53,.38);--text:#D1D5DB;--text-dim:#9CA3AF;--text-muted:#6B7280;--primary:#A3E635;--primary-2:#84CC16;--primary-glow:rgba(163,230,53,.22);--accent:#bef264;--success:#84CC16;--success-glow:rgba(163,230,53,.2);--radius-sm:9px;--radius-md:13px;--radius-lg:18px}
+html,body{width:100%;height:100%;min-height:100%;background:#090B0D!important;color:#D1D5DB!important}
+body{display:block!important;overflow:hidden!important;background:radial-gradient(ellipse 900px 650px at 80% -20%,rgba(163,230,53,.07),transparent 60%),#090B0D!important}
+#bg-canvas{display:none!important}
+body>header{display:none!important}
+.lab-sidebar{position:fixed;z-index:1200;inset:0 auto 0 0;width:258px;background:#101418;border-right:1px solid rgba(163,230,53,.14);display:flex;flex-direction:column;padding:20px 14px;gap:18px;transition:transform .25s ease}
+.lab-brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.lab-brand-mark{width:38px;height:38px;border-radius:12px;background:#A3E635;color:#101418;display:grid;place-items:center;font-size:20px;font-weight:900;box-shadow:0 0 24px rgba(163,230,53,.18)}
+.lab-brand strong{display:block;color:#F9FAFB;font-size:13px;letter-spacing:.07em}
+.lab-brand small{display:block;color:#8B949E;font-size:9px;letter-spacing:.13em;margin-top:3px}
+.lab-nav{overflow:auto;flex:1;display:flex;flex-direction:column;gap:5px}
+.lab-nav-label{font-size:10px;letter-spacing:.13em;color:#68717C;font-weight:800;padding:12px 10px 5px}
+.lab-nav button{width:100%;display:flex;align-items:center;gap:11px;border:1px solid transparent;background:transparent;color:#AAB2BC;padding:10px 11px;border-radius:10px;text-align:left;font:600 13px Inter,sans-serif;cursor:pointer;transition:.18s}
+.lab-nav button:hover{background:#1B2228;color:#F9FAFB}
+.lab-nav button.active{background:rgba(163,230,53,.11);border-color:rgba(163,230,53,.2);color:#C5F36B}
+.lab-nav .lab-nav-icon{width:20px;text-align:center;font-size:16px}
+.lab-side-foot{border-top:1px solid rgba(255,255,255,.07);padding:14px 8px 0;color:#69737E;font-size:11px;line-height:1.6}
+.lab-topbar{position:fixed;z-index:1100;top:0;left:258px;right:0;height:68px;display:flex;align-items:center;gap:16px;padding:0 26px;background:rgba(13,17,20,.92);border-bottom:1px solid rgba(255,255,255,.07);backdrop-filter:blur(18px)}
+.lab-menu-toggle{display:none;background:#1B2228;border:1px solid #303941;color:#E5E7EB;border-radius:9px;width:38px;height:38px;font-size:18px;cursor:pointer}
+.lab-crumb{font-size:13px;color:#9CA3AF;white-space:nowrap}.lab-crumb strong{color:#F9FAFB}
+.lab-top-search{margin-left:auto;max-width:340px;width:100%;position:relative}
+.lab-top-search input,.lab-search input{width:100%;background:#171B20;border:1px solid #303941;border-radius:10px;color:#F9FAFB;padding:11px 14px 11px 38px;font:13px Inter,sans-serif;outline:none}
+.lab-top-search input:focus,.lab-search input:focus{border-color:#A3E635;box-shadow:0 0 0 3px rgba(163,230,53,.1)}
+.lab-top-search span{position:absolute;left:13px;top:10px;color:#8B949E}
+.lab-online{display:flex;align-items:center;gap:7px;color:#A3E635;font-size:11px;white-space:nowrap}.lab-online i{width:7px;height:7px;border-radius:50%;background:#A3E635;box-shadow:0 0 9px #A3E635}
+.lab-dashboard{position:fixed;z-index:2;left:258px;right:0;top:68px;bottom:0;overflow:auto;padding:30px clamp(18px,3vw,42px) 48px;background:transparent}
+.lab-welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:25px}
+.lab-eyebrow{color:#A3E635;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:9px}
+.lab-welcome h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.04em;color:#F9FAFB;margin:0 0 8px}
+.lab-welcome p{color:#929BA5;font-size:13px;line-height:1.6}
+.lab-date{color:#8B949E;font-size:11px;border:1px solid #2A3239;background:#12171B;padding:9px 12px;border-radius:10px;white-space:nowrap}
+.lab-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:27px}
+.lab-stat{background:linear-gradient(145deg,#171D22,#111619);border:1px solid #293239;border-radius:15px;padding:17px;min-height:100px}
+.lab-stat .k{font-size:11px;color:#8B949E;margin-bottom:12px}.lab-stat strong{font-size:25px;color:#F9FAFB;letter-spacing:-.04em}.lab-stat small{color:#A3E635;font-size:10px;margin-left:7px}
+.lab-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:25px 0 13px}
+.lab-section-head h3{font-size:14px;color:#F3F4F6;margin:0}.lab-section-head span{font-size:11px;color:#78828D}
+.lab-search{max-width:430px;width:100%;position:relative;margin:0 0 18px}.lab-search span{position:absolute;left:13px;top:10px;color:#8B949E}
+.lab-tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px}
+.lab-tool-card{position:relative;text-align:left;min-height:142px;padding:17px;background:linear-gradient(145deg,#171D22,#111619);border:1px solid #293239;border-radius:15px;color:#D1D5DB;cursor:pointer;display:flex;flex-direction:column;gap:9px;transition:transform .18s,border-color .18s,background .18s}
+.lab-tool-card:hover{transform:translateY(-3px);border-color:rgba(163,230,53,.5);background:linear-gradient(145deg,#1C2526,#13191A)}
+.lab-tool-card .tool-icon{font-size:22px}.lab-tool-card strong{color:#F9FAFB;font-size:13px}.lab-tool-card small{color:#89939D;font-size:11px;line-height:1.5}
+.lab-fav{position:absolute;right:12px;top:12px;border:0;background:transparent;color:#69737E;font-size:18px;cursor:pointer;padding:2px}.lab-fav.on{color:#A3E635}
+.lab-chip{display:inline-flex;width:max-content;border:1px solid rgba(163,230,53,.2);border-radius:20px;padding:3px 8px;color:#B9E86A;font-size:9px;letter-spacing:.04em}
+.lab-lower-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.lab-panel{background:#12171B;border:1px solid #293239;border-radius:15px;padding:17px;min-width:0}
+.lab-list{display:flex;flex-direction:column;gap:8px}
+.lab-list button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:1px solid transparent;border-radius:9px;background:#171D22;color:#D1D5DB;text-align:left;cursor:pointer;font:12px Inter,sans-serif}
+.lab-list button:hover{border-color:rgba(163,230,53,.3)}
+.lab-list button span:last-child{margin-left:auto;color:#8B949E;font-size:10px}
+.lab-empty{color:#7D8791;font-size:12px;padding:10px 2px}
+.lab-settings{position:fixed;z-index:3;left:258px;right:0;top:68px;bottom:0;overflow:auto;padding:32px;background:#090B0D}
+.lab-settings-card{max-width:720px;background:#141A1F;border:1px solid #2A343B;border-radius:15px;padding:20px;margin-top:16px}
+.lab-settings-card h3{color:#F9FAFB;font-size:14px;margin-bottom:8px}.lab-settings-card p{color:#929BA5;font-size:12px;line-height:1.6}
+.lab-settings-card button{margin-top:12px;background:#20292F;border:1px solid #39444B;color:#D1D5DB;padding:9px 12px;border-radius:8px;cursor:pointer}
+.lab-toast{position:fixed;z-index:2000;right:22px;bottom:22px;background:#1A2420;border:1px solid rgba(163,230,53,.35);color:#D9F99D;padding:12px 16px;border-radius:10px;font:12px Inter,sans-serif;box-shadow:0 12px 36px #0008;opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s}
+.lab-toast.show{opacity:1;transform:translateY(0)}
+.lab-workspace-open .container{display:flex!important;position:fixed!important;left:258px!important;right:0!important;top:68px!important;bottom:0!important;width:auto!important;height:auto!important;padding:12px!important;margin:0!important;z-index:4!important;background:#090B0D!important}
+.lab-workspace-open .editor-pane,.lab-workspace-open .output-pane{background:#12171B!important;border-color:#293239!important;box-shadow:0 8px 30px #0005!important}
+.lab-workspace-open .pane-header{background:#171D22!important;border-color:#293239!important;color:#A3ADB7!important}
+.lab-workspace-open .pane-header>span:first-child:before{background:#A3E635!important;box-shadow:0 0 10px rgba(163,230,53,.5)!important}
+.lab-workspace-open .run-btn,.lab-workspace-open #modal-confirm,.lab-workspace-open .lib-btn-open{background:#A3E635!important;color:#111827!important;border-color:#A3E635!important;box-shadow:none!important}
+.lab-workspace-open .secondary-btn,.lab-workspace-open .lib-btn{background:#20292F!important;color:#D1D5DB!important;border-color:#364149!important}
+.lab-workspace-open .danger-btn{background:#3A2021!important;color:#FCA5A5!important;border-color:#633638!important}
+.lab-workspace-open .gen-category h4,.lab-workspace-open .net-res-value{color:#A3E635!important}
+.lab-workspace-open .gen-card,.lab-workspace-open .lib-card,.lab-workspace-open .net-res-card{background:#171D22!important;border-color:#293239!important}
+.lab-workspace-open .qr-preset{background:#20292F!important;border-color:#364149!important;color:#D1D5DB!important}
+.lab-workspace-open input,.lab-workspace-open textarea,.lab-workspace-open select{accent-color:#A3E635}
+.lab-workspace-open #editor-container{min-height:220px}
+.lab-mobile-backdrop{display:none}
+body.lab-compact .lab-tool-card{min-height:112px;padding:13px}
+body.lab-reduce-motion *,body.lab-reduce-motion *:before,body.lab-reduce-motion *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+@media(max-width:900px){.lab-sidebar{width:238px}.lab-topbar{left:238px}.lab-dashboard,.lab-settings{left:238px}.lab-workspace-open .container{left:238px!important}.lab-tool-grid{grid-template-columns:repeat(auto-fill,minmax(175px,1fr))}}
+@media(max-width:700px){.lab-sidebar{width:275px;transform:translateX(-102%);box-shadow:18px 0 50px #0008}.lab-sidebar.open{transform:translateX(0)}.lab-mobile-backdrop.show{display:block;position:fixed;z-index:1190;inset:0;background:rgba(0,0,0,.58)}.lab-topbar{left:0;height:62px;padding:0 13px;gap:10px}.lab-menu-toggle{display:block;flex:0 0 auto}.lab-top-search{max-width:none}.lab-online{display:none}.lab-dashboard,.lab-settings{left:0;top:62px;padding:23px 15px 35px}.lab-welcome{align-items:flex-start;flex-direction:column}.lab-date{display:none}.lab-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lab-stat{padding:12px;min-height:86px}.lab-stat strong{font-size:20px}.lab-stat .k{font-size:9px}.lab-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.lab-tool-card{min-height:135px;padding:13px}.lab-lower-grid{grid-template-columns:1fr}.lab-workspace-open .container{left:0!important;top:62px!important;flex-direction:column!important;overflow:auto!important;padding:9px!important}.lab-workspace-open .editor-pane,.lab-workspace-open .output-pane{flex:1 0 48vh!important;min-height:330px!important}.lab-workspace-open .editor-pane{min-height:52vh!important}.lab-workspace-open .output-pane{min-height:38vh!important}.lab-workspace-open #editor-container{min-height:300px}.lab-crumb{display:none}}
+@media(max-width:390px){.lab-summary{grid-template-columns:1fr 1fr}.lab-tool-grid{grid-template-columns:1fr 1fr}.lab-tool-card strong{font-size:12px}.lab-tool-card small{font-size:10px}}
+</style>
 </head>
 <body>
 
 <canvas id="bg-canvas"></canvas>
+
+<aside class="lab-sidebar" id="lab-sidebar">
+  <div class="lab-brand"><div class="lab-brand-mark">⌘</div><div><strong>MEU LABORATÓRIO</strong><small>AMBIENTE DE CÓDIGO</small></div></div>
+  <nav class="lab-nav" aria-label="Navegação principal">
+    <div class="lab-nav-label">PRINCIPAL</div>
+    <button class="active" data-view="home"><span class="lab-nav-icon">▦</span>Visão geral</button>
+    <div class="lab-nav-label">FERRAMENTAS</div>
+    <button data-view="html"><span class="lab-nav-icon">⌨</span>Editor HTML</button>
+    <button data-view="python"><span class="lab-nav-icon">🐍</span>Editor Python</button>
+    <button data-view="generator"><span class="lab-nav-icon">✧</span>Geradores</button>
+    <button data-view="network"><span class="lab-nav-icon">⌁</span>Redes e IP</button>
+    <button data-view="qr"><span class="lab-nav-icon">▦</span>Conversores e QR Code</button>
+    <div class="lab-nav-label">ORGANIZAÇÃO</div>
+    <button data-view="library"><span class="lab-nav-icon">▤</span>Meus projetos</button>
+    <button data-view="settings"><span class="lab-nav-icon">⚙</span>Configurações</button>
+  </nav>
+  <div class="lab-side-foot">WORKSPACE • VERSÃO MODERNIZADA<br><span style="color:#A3E635">●</span> Ambiente local ativo</div>
+</aside>
+<div class="lab-mobile-backdrop" id="lab-mobile-backdrop"></div>
+<div class="lab-topbar">
+  <button class="lab-menu-toggle" id="lab-menu-toggle" aria-label="Abrir menu">☰</button>
+  <div class="lab-crumb">Laboratório <span style="color:#4B5563">/</span> <strong id="lab-breadcrumb">Visão geral</strong></div>
+  <div class="lab-top-search"><span>⌕</span><input id="lab-global-search" type="search" placeholder="Pesquisar ferramentas..." aria-label="Pesquisar ferramentas"></div>
+  <div class="lab-online"><i></i> LOCAL</div>
+</div>
+<section class="lab-dashboard" id="lab-dashboard">
+  <div class="lab-welcome"><div><div class="lab-eyebrow">CENTRAL DE DESENVOLVIMENTO</div><h2>Bem-vindo ao seu laboratório.</h2><p>Suas ferramentas de programação, redes e produtividade em um só lugar.</p></div><div class="lab-date" id="lab-date"></div></div>
+  <div class="lab-summary">
+    <div class="lab-stat"><div class="k">ÁREAS DE FERRAMENTAS</div><strong>6</strong><small>disponíveis</small></div>
+    <div class="lab-stat"><div class="k">CÓDIGOS SALVOS</div><strong id="lab-project-count">0</strong><small>no dispositivo</small></div>
+    <div class="lab-stat"><div class="k">FERRAMENTAS FAVORITAS</div><strong id="lab-fav-count">0</strong><small>acesso rápido</small></div>
+  </div>
+  <div class="lab-section-head"><h3>Encontre uma ferramenta</h3><span>ACESSO RÁPIDO</span></div>
+  <div class="lab-search"><span>⌕</span><input id="lab-dashboard-search" type="search" placeholder="Busque por HTML, Python, QR Code, IP..." aria-label="Buscar ferramenta no painel"></div>
+  <div class="lab-section-head"><h3>Ferramentas disponíveis</h3><span>SELECIONE PARA ABRIR</span></div>
+  <div class="lab-tool-grid" id="lab-tool-grid">
+    <button class="lab-tool-card" data-tool="html" data-title="Editor HTML" data-desc="Escreva, formate e execute HTML com pré-visualização."><span class="tool-icon">⌨️</span><strong>Editor HTML</strong><small>Editor de código com resultado em tempo real.</small><span class="lab-chip">PROGRAMAÇÃO</span><span class="lab-fav" data-fav="html" role="button" aria-label="Favoritar">☆</span></button>
+    <button class="lab-tool-card" data-tool="python" data-title="Editor Python" data-desc="Escreva e execute scripts Python no navegador."><span class="tool-icon">🐍</span><strong>Editor Python</strong><small>Crie e execute seus scripts diretamente no navegador.</small><span class="lab-chip">PROGRAMAÇÃO</span><span class="lab-fav" data-fav="python" role="button" aria-label="Favoritar">☆</span></button>
+    <button class="lab-tool-card" data-tool="generator" data-title="Geradores de código" data-desc="Elementos HTML, formulários, estruturas e utilitários."><span class="tool-icon">✧</span><strong>Geradores</strong><small>Biblioteca de elementos e exemplos prontos para usar.</small><span class="lab-chip">GERADORES</span><span class="lab-fav" data-fav="generator" role="button" aria-label="Favoritar">☆</span></button>
+    <button class="lab-tool-card" data-tool="network" data-title="Analisador de redes IP" data-desc="IPv4, CIDR, máscara e informações de sub-rede."><span class="tool-icon">⌁</span><strong>Redes e IP</strong><small>Análise IPv4, CIDR e cálculo de sub-redes.</small><span class="lab-chip">REDES</span><span class="lab-fav" data-fav="network" role="button" aria-label="Favoritar">☆</span></button>
+    <button class="lab-tool-card" data-tool="qr" data-title="Conversores e QR Code" data-desc="QR Code e conversões de imagem e Base64."><span class="tool-icon">▦</span><strong>Conversores e QR Code</strong><small>Gere QR Codes e acesse conversores disponíveis.</small><span class="lab-chip">CONVERSORES</span><span class="lab-fav" data-fav="qr" role="button" aria-label="Favoritar">☆</span></button>
+    <button class="lab-tool-card" data-tool="library" data-title="Meus projetos" data-desc="Consulte, pesquise, importe e exporte códigos salvos."><span class="tool-icon">▤</span><strong>Meus projetos</strong><small>Biblioteca de códigos armazenados neste dispositivo.</small><span class="lab-chip">PROJETOS</span><span class="lab-fav" data-fav="library" role="button" aria-label="Favoritar">☆</span></button>
+  </div>
+  <div class="lab-lower-grid">
+    <div><div class="lab-section-head"><h3>Favoritas</h3><span>PERSONALIZADAS</span></div><div class="lab-panel"><div class="lab-list" id="lab-favorites-list"><div class="lab-empty">Marque a estrela de uma ferramenta para adicioná-la aqui.</div></div></div></div>
+    <div><div class="lab-section-head"><h3>Acessadas recentemente</h3><span>HISTÓRICO LOCAL</span></div><div class="lab-panel"><div class="lab-list" id="lab-recent-list"><div class="lab-empty">As ferramentas abertas aparecerão aqui.</div></div></div></div>
+  </div>
+</section>
+<section class="lab-settings" id="lab-settings" hidden>
+  <div class="lab-eyebrow">PREFERÊNCIAS</div><h2 style="color:#F9FAFB;font-size:28px;margin:0 0 8px">Configurações</h2><p style="color:#929BA5;font-size:13px">Ajuste a experiência deste laboratório neste dispositivo.</p>
+  <div class="lab-settings-card"><h3>Aparência</h3><p>O tema atual usa preto profundo, grafite e verde-limão, conforme definido para o laboratório.</p><button id="lab-compact-toggle">Ativar cartões compactos</button><button id="lab-motion-toggle">Reduzir animações</button></div>
+  <div class="lab-settings-card"><h3>Dados locais</h3><p>Favoritos, histórico e códigos salvos ficam no armazenamento deste navegador. Os códigos salvos possuem opções próprias de exportação e importação.</p><button id="lab-clear-history">Limpar histórico recente</button><button id="lab-clear-favorites">Limpar favoritos</button></div>
+</section>
+<div class="lab-toast" id="lab-toast" role="status" aria-live="polite"></div>
 
 <header>
     <h1>
@@ -558,7 +689,70 @@ let editor, pyodide;
 let currentLang = 'html';
 
 const samples = {
-    html: `<!DOCTYPE html>\n<html><head><style>\nbody{font-family:'Inter',sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:linear-gradient(135deg,#0a0e1a,#141a2e);color:#e4e7eb}\n.card{background:rgba(20,26,46,0.8);padding:2rem;border-radius:16px;border:1px solid rgba(0,212,255,0.3);box-shadow:0 0 40px rgba(0,212,255,0.2);text-align:center}\nh2{background:linear-gradient(135deg,#00d4ff,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-top:0}\nbutton{background:linear-gradient(135deg,#00d4ff,#6366f1);color:#fff;border:none;padding:10px 24px;border-radius:8px;cursor:pointer;font-weight:600}\n</style></head><body><div class="card"><h2>Olá, Mundo!</h2><p>Preview em tempo real.</p><button onclick="alert('Funciona!')">Clique</button></div></body></html>`,
+    html: `<!DOCTYPE html>\n<html><head><style>\nbody{font-family:'Inter',sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:linear-gradient(135deg,#0a0e1a,#141a2e);color:#e4e7eb}\n.card{background:rgba(20,26,46,0.8);padding:2rem;border-radius:16px;border:1px solid rgba(0,212,255,0.3);box-shadow:0 0 40px rgba(0,212,255,0.2);text-align:center}\nh2{background:linear-gradient(135deg,#00d4ff,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-top:0}\nbutton{background:linear-gradient(135deg,#00d4ff,#6366f1);color:#fff;border:none;padding:10px 24px;border-radius:8px;cursor:pointer;font-weight:600}\n</style></head><body><div class="card"><h2>Olá, Mundo!</h2><p>Preview em tempo real.</p><button onclick="alert('Funciona!')">Clique</button></div>
+<script id="lab-modern-controller">
+(function(){
+  const $=s=>document.querySelector(s), $=s=>Array.from(document.querySelectorAll(s));
+  const names={home:"Visão geral",html:"Editor HTML",python:"Editor Python",generator:"Geradores",network:"Redes e IP",qr:"Conversores e QR Code",library:"Meus projetos",settings:"Configurações"};
+  const keys={favorites:"lab_ui_favorites_v1",recent:"lab_ui_recent_v1",prefs:"lab_ui_prefs_v1"};
+  const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}};
+  let favorites=read(keys.favorites,[]),recent=read(keys.recent,[]),prefs=read(keys.prefs,{});
+  const toast=(m)=>{const t=$("#lab-toast");if(!t)return;t.textContent=m;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2400)};
+  const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  const closeMenu=()=>{$("#lab-sidebar").classList.remove("open");$("#lab-mobile-backdrop").classList.remove("show")};
+  function renderMeta(){
+    $(".lab-fav").forEach(b=>{const on=favorites.includes(b.dataset.fav);b.classList.toggle("on",on);b.textContent=on?"★":"☆"});
+    $("#lab-fav-count").textContent=favorites.length;
+    const saved=Array.isArray(window.savedItems)?window.savedItems.length:0;$("#lab-project-count").textContent=saved;
+    const favBox=$("#lab-favorites-list");favBox.innerHTML="";
+    const cards=$(".lab-tool-card");
+    const selected=cards.filter(c=>favorites.includes(c.dataset.tool));
+    if(!selected.length)favBox.innerHTML='<div class="lab-empty">Marque a estrela de uma ferramenta para adicioná-la aqui.</div>';
+    selected.forEach(c=>{const b=document.createElement("button");b.innerHTML='<span>★</span><strong>'+c.dataset.title+'</strong><span>Abrir →</span>';b.addEventListener("click",()=>openView(c.dataset.tool));favBox.appendChild(b)});
+    const recentBox=$("#lab-recent-list");recentBox.innerHTML="";
+    if(!recent.length)recentBox.innerHTML='<div class="lab-empty">As ferramentas abertas aparecerão aqui.</div>';
+    recent.forEach(id=>{const c=cards.find(x=>x.dataset.tool===id);if(!c)return;const b=document.createElement("button");b.innerHTML='<span>◷</span><strong>'+c.dataset.title+'</strong><span>Abrir →</span>';b.addEventListener("click",()=>openView(id));recentBox.appendChild(b)});
+  }
+  function filterCards(q){const v=(q||"").trim().toLowerCase();$(".lab-tool-card").forEach(c=>{c.style.display=(!v||(c.dataset.title+" "+c.dataset.desc+" "+c.textContent).toLowerCase().includes(v))?"flex":"none"})}
+  function openView(view){
+    if(!names[view])return;
+    closeMenu();
+    $("#lab-breadcrumb").textContent=names[view];
+    $(".lab-nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+    if(view==="home"){document.body.classList.remove("lab-workspace-open");$("#lab-dashboard").hidden=false;$("#lab-settings").hidden=true;return}
+    if(view==="settings"){document.body.classList.remove("lab-workspace-open");$("#lab-dashboard").hidden=true;$("#lab-settings").hidden=false;return}
+    $("#lab-dashboard").hidden=true;$("#lab-settings").hidden=true;
+    const legacy=$('.lang-btn[data-lang="'+view+'"]');
+    if(legacy)legacy.click();
+    document.body.classList.add("lab-workspace-open");
+    recent=[view,...recent.filter(x=>x!==view)].slice(0,5);save(keys.recent,recent);renderMeta();
+    setTimeout(()=>{if(window.editor&&typeof window.editor.layout==="function")window.editor.layout()},120);
+  }
+  $(".lab-nav button").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.view)));
+  $(".lab-tool-card").forEach(c=>{
+    c.addEventListener("click",e=>{if(e.target.closest(".lab-fav"))return;openView(c.dataset.tool)});
+    c.querySelector(".lab-fav").addEventListener("click",e=>{e.stopPropagation();const id=e.currentTarget.dataset.fav;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];save(keys.favorites,favorites);renderMeta();toast(favorites.includes(id)?"Adicionada aos favoritos":"Removida dos favoritos")});
+  });
+  $("#lab-menu-toggle").addEventListener("click",()=>{$("#lab-sidebar").classList.toggle("open");$("#lab-mobile-backdrop").classList.toggle("show")});
+  $("#lab-mobile-backdrop").addEventListener("click",closeMenu);
+  $("#lab-dashboard-search").addEventListener("input",e=>filterCards(e.target.value));
+  $("#lab-global-search").addEventListener("input",e=>{const q=e.target.value;openView("home");$("#lab-dashboard-search").value=q;filterCards(q);$("#lab-dashboard-search").focus()});
+  $("#lab-dashboard-search").addEventListener("keydown",e=>{if(e.key==="Enter"){const c=$(".lab-tool-card").find(x=>x.style.display!=="none");if(c)openView(c.dataset.tool)}});
+  $("#lab-date").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"});
+  $("#lab-compact-toggle").addEventListener("click",()=>{document.body.classList.toggle("lab-compact");prefs.compact=document.body.classList.contains("lab-compact");save(keys.prefs,prefs);toast("Preferência de cartões atualizada")});
+  $("#lab-motion-toggle").addEventListener("click",()=>{document.body.classList.toggle("lab-reduce-motion");prefs.motion=document.body.classList.contains("lab-reduce-motion");save(keys.prefs,prefs);toast("Preferência de animações atualizada")});
+  $("#lab-clear-history").addEventListener("click",()=>{recent=[];save(keys.recent,recent);renderMeta();toast("Histórico recente limpo")});
+  $("#lab-clear-favorites").addEventListener("click",()=>{favorites=[];save(keys.favorites,favorites);renderMeta();toast("Favoritos limpos")});
+  if(prefs.compact)document.body.classList.add("lab-compact");
+  if(prefs.motion)document.body.classList.add("lab-reduce-motion");
+  renderMeta();
+  const originalUpdate=window.updateSavedBadge;
+  if(typeof originalUpdate==="function"){const old=window.updateSavedBadge;window.updateSavedBadge=function(){old();$("#lab-project-count").textContent=Array.isArray(window.savedItems)?window.savedItems.length:0}}
+  window.labOpenView=openView;
+  window.addEventListener("storage",renderMeta);
+})();
+</script>
+</body></html>`,
     python: `import sys\ndef greet(name):\n    return f"Olá, {name}!"\nprint(greet("Desenvolvedor"))\nprint(f"Python: {sys.version}")`
 };
 const savedContent = { html: samples.html, python: samples.python };
