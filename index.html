@@ -2831,6 +2831,7 @@ function switchMode(lang) {
     const netEl = document.getElementById('network-container');
     const image64El = document.getElementById('imagebase64-container');
     const devtoolsEl = document.getElementById('devtools-container');
+    const advancedEl = document.getElementById('advanced-container');
     const iframe = document.getElementById('output');
     const con = document.getElementById('console-output');
     const qrOut = document.getElementById('qr-output');
@@ -2851,6 +2852,7 @@ function switchMode(lang) {
     netEl.classList.remove('active');
     image64El.classList.remove('active');
     devtoolsEl.classList.remove('active');
+    advancedEl.classList.remove('active');
     document.body.classList.remove('lab-imagebase64-active');
     
     iframe.style.display = 'none';
