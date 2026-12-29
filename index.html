@@ -304,6 +304,30 @@ body.lab-active-html .output-pane:focus-within{border-color:rgba(163,230,53,.42)
  body.lab-active-html .pane-actions{justify-content:flex-start!important;width:100%}
  body.lab-active-html .pane-actions button{flex:0 0 auto}
 }
+
+/* Editor HTML: divisória redimensionável e controles de visualização */
+.lab-html-controls{display:none;align-items:center;gap:7px;padding:8px 12px;background:#101519;border-bottom:1px solid #303A40;flex-wrap:wrap}
+body.lab-active-html .lab-html-controls{display:flex}
+.lab-html-controls .lab-control-label{font-size:10px;color:#8D98A2;margin-right:4px}
+.lab-html-controls button{background:#222B31;border:1px solid #3A464E;color:#D1D5DB;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:700;cursor:pointer}
+.lab-html-controls button:hover{border-color:#A3E635;color:#A3E635}
+.lab-html-controls output{min-width:42px;text-align:center;color:#A3E635;font-size:11px;font-weight:700}
+.lab-splitter{display:none}
+body.lab-active-html .lab-workspace-open .container{gap:0!important}
+body.lab-active-html .lab-splitter{display:flex;flex:0 0 12px;width:12px;align-items:center;justify-content:center;cursor:col-resize;touch-action:none;position:relative;z-index:5}
+body.lab-active-html .lab-splitter:before{content:"";position:absolute;inset:0 4px;background:#222B31;border-radius:8px;transition:background .15s}
+body.lab-active-html .lab-splitter span{position:relative;width:3px;height:42px;border-radius:4px;background:#718044;box-shadow:0 0 0 3px #090B0D}
+body.lab-active-html .lab-splitter:hover:before,body.lab-active-html .lab-splitter:focus:before{background:#35451D}
+body.lab-active-html .lab-splitter:hover span,body.lab-active-html .lab-splitter:focus span{background:#A3E635}
+body.lab-active-html .lab-workspace-open .editor-pane,body.lab-active-html .lab-workspace-open .output-pane{flex:0 0 auto!important;width:auto!important;min-width:0!important}
+body.lab-active-html .lab-workspace-open .editor-pane{width:var(--lab-editor-width,50%)!important;flex:0 0 var(--lab-editor-width,50%)!important}
+body.lab-active-html .lab-workspace-open .output-pane{width:var(--lab-output-width,calc(50% - 12px))!important;flex:1 1 0!important}
+body.lab-active-html #editor-container{flex:1;min-height:0}
+@media(max-width:700px){
+ body.lab-active-html .lab-splitter{display:none!important}
+ body.lab-active-html .lab-workspace-open .editor-pane,body.lab-active-html .lab-workspace-open .output-pane{width:100%!important;flex:1 0 auto!important}
+ body.lab-active-html .lab-workspace-open .container{gap:10px!important}
+}
 </style>
 </head>
 <body>
@@ -390,6 +414,7 @@ body.lab-active-html .output-pane:focus-within{border-color:rgba(163,230,53,.42)
                 <button class="danger-btn" id="delete-btn" style="display:none;">🗑️ Apagar</button>
             </div>
         </div>
+        <div class="lab-html-controls" id="lab-html-controls"><span class="lab-control-label">ÁREA DE CÓDIGO</span><button type="button" id="lab-font-down" title="Diminuir fonte">A−</button><output id="lab-font-size">14px</output><button type="button" id="lab-font-up" title="Aumentar fonte">A+</button><button type="button" id="lab-editor-reset" title="Restaurar divisão">⟷ Restaurar painéis</button><span class="lab-control-label">Arraste a divisória para redimensionar</span></div>
         <div id="editor-container"></div>
 
         <div id="generator-container">
@@ -592,6 +617,7 @@ body.lab-active-html .output-pane:focus-within{border-color:rgba(163,230,53,.42)
             </div>
         </div>
     </div>
+    <div class="lab-splitter" id="lab-html-splitter" role="separator" aria-orientation="vertical" aria-label="Arraste para ajustar editor e pré-visualização" tabindex="0"><span></span></div>
     <div class="output-pane">
         <div class="pane-header"><span id="output-title">Resultado</span></div>
         <iframe id="output"></iframe>
@@ -724,6 +750,44 @@ let currentLang = 'html';
 const samples = {
     html: `<!DOCTYPE html>\n<html><head><style>\nbody{font-family:'Inter',sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:linear-gradient(135deg,#0a0e1a,#141a2e);color:#e4e7eb}\n.card{background:rgba(20,26,46,0.8);padding:2rem;border-radius:16px;border:1px solid rgba(0,212,255,0.3);box-shadow:0 0 40px rgba(0,212,255,0.2);text-align:center}\nh2{background:linear-gradient(135deg,#00d4ff,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-top:0}\nbutton{background:linear-gradient(135deg,#00d4ff,#6366f1);color:#fff;border:none;padding:10px 24px;border-radius:8px;cursor:pointer;font-weight:600}\n</style></head><body><div class="card"><h2>Olá, Mundo!</h2><p>Preview em tempo real.</p><button onclick="alert('Funciona!')">Clique</button></div>
 
+
+<script id="lab-html-workspace-controls">
+(function(){
+ const q=s=>document.querySelector(s);
+ const split=q("#lab-html-splitter"), editorPane=q(".editor-pane"), outputPane=q(".output-pane"), container=q(".lab-workspace-open .container")||q(".container");
+ if(!split||!editorPane||!outputPane)return;
+ let fontSize=14,dragging=false;
+ try{fontSize=Number(localStorage.getItem("lab_html_font_size"))||14}catch(e){}
+ function setWidth(value){
+  const host=editorPane.parentElement;const rect=host.getBoundingClientRect();
+  const pct=Math.max(28,Math.min(72,value));
+  document.body.style.setProperty("--lab-editor-width",pct+"%");
+  document.body.style.setProperty("--lab-output-width",(100-pct)+"%");
+  try{localStorage.setItem("lab_html_split_width",String(pct))}catch(e){}
+  if(typeof editor!=="undefined"&&editor&&editor.layout)editor.layout();
+ }
+ let initial=50;try{initial=Number(localStorage.getItem("lab_html_split_width"))||50}catch(e){}
+ setWidth(initial);
+ function setFont(n){
+  fontSize=Math.max(10,Math.min(28,n));
+  const out=q("#lab-font-size");if(out)out.textContent=fontSize+"px";
+  try{localStorage.setItem("lab_html_font_size",String(fontSize))}catch(e){}
+  if(typeof editor!=="undefined"&&editor&&editor.updateOptions)editor.updateOptions({fontSize});
+ }
+ setFont(fontSize);
+ q("#lab-font-up")?.addEventListener("click",()=>setFont(fontSize+1));
+ q("#lab-font-down")?.addEventListener("click",()=>setFont(fontSize-1));
+ q("#lab-editor-reset")?.addEventListener("click",()=>{setWidth(50);setFont(14)});
+ split.addEventListener("pointerdown",e=>{if(innerWidth<=700)return;dragging=true;split.setPointerCapture(e.pointerId);e.preventDefault()});
+ split.addEventListener("pointermove",e=>{if(!dragging)return;const r=split.parentElement.getBoundingClientRect();setWidth(((e.clientX-r.left)/r.width)*100)});
+ split.addEventListener("pointerup",()=>{dragging=false});
+ split.addEventListener("pointercancel",()=>{dragging=false});
+ split.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();let w=parseFloat(getComputedStyle(document.body).getPropertyValue("--lab-editor-width"))||50;setWidth(w+(e.key==="ArrowRight"?3:-3))}});
+ window.addEventListener("resize",()=>{if(typeof editor!=="undefined"&&editor&&editor.layout)editor.layout()});
+ const originalOpen=window.labOpenView;
+ if(typeof originalOpen==="function")window.labOpenView=function(view){originalOpen(view);if(view==="html"){setTimeout(()=>{setWidth(initial);setFont(fontSize);if(typeof editor!=="undefined"&&editor&&editor.layout)editor.layout()},100)}};
+})();
+</script>
 </body></html>`,
     python: `import sys\ndef greet(name):\n    return f"Olá, {name}!"\nprint(greet("Desenvolvedor"))\nprint(f"Python: {sys.version}")`
 };
