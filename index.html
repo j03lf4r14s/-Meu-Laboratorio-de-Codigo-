@@ -1931,12 +1931,22 @@ function generateColors() {
     const div = document.createElement('div');
     div.style.cssText = 'background:' + hex + ';border-radius:8px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;cursor:pointer;transition:transform 0.2s;';
     div.innerHTML = '<span style="background:rgba(0,0,0,0.6);color:#fff;padding:4px 8px;border-radius:4px;font-size:12px;font-family:monospace;">' + hex + '</span>';
-    div.onclick = () => {
-      navigator.clipboard.writeText(hex);
+    div.onclick = async () => {
       const span = div.querySelector('span');
-      const orig = span.textContent;
-      span.textContent = '✓ Copiado!';
-      setTimeout(() => span.textContent = orig, 1000);
+      const original = span.textContent;
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(hex);
+        else {
+          const field = document.createElement('textarea'); field.value = hex;
+          field.style.position = 'fixed'; field.style.opacity = '0'; document.body.appendChild(field);
+          field.select(); const copied = document.execCommand('copy'); field.remove();
+          if (!copied) throw new Error('Cópia bloqueada');
+        }
+        span.textContent = '✓ Copiado!';
+      } catch (err) {
+        span.textContent = hex + ' · selecione para copiar';
+      }
+      setTimeout(() => span.textContent = original, 1600);
     };
     div.onmouseover = () => div.style.transform = 'scale(1.05)';
     div.onmouseout = () => div.style.transform = 'scale(1)';
@@ -1968,6 +1978,7 @@ generateColors();
 <script>
 function yamlToJson() {
   try {
+    if (!window.jsyaml) throw new Error('A biblioteca YAML não carregou. Atualize a página.');
     const yamlText = document.getElementById('yaml-input').value;
     const json = jsyaml.load(yamlText);
     document.getElementById('json-input').value = JSON.stringify(json, null, 2);
@@ -1978,6 +1989,7 @@ function yamlToJson() {
 }
 function jsonToYaml() {
   try {
+    if (!window.jsyaml) throw new Error('A biblioteca YAML não carregou. Atualize a página.');
     const jsonText = document.getElementById('json-input').value;
     const obj = JSON.parse(jsonText);
     document.getElementById('yaml-input').value = jsyaml.dump(obj);
@@ -2000,9 +2012,13 @@ function jsonToYaml() {
 <script>
 function convertToMd() {
   const html = document.getElementById('html-in').value;
-  const turndownService = new TurndownService();
-  const markdown = turndownService.turndown(html);
-  document.getElementById('md-out').value = markdown;
+  const output = document.getElementById('md-out');
+  try {
+    if (!window.TurndownService) throw new Error('A biblioteca HTML → Markdown não carregou. Atualize a página.');
+    output.value = new TurndownService().turndown(html);
+  } catch (err) {
+    output.value = 'Erro: ' + err.message;
+  }
 }
 <\/script>
 `),
@@ -2095,28 +2111,23 @@ function extractKeywords() {
 </div>
 <script>
 function summarizeText() {
-  const text = document.getElementById('sum-input').value;
-  if(!text.trim()) return;
-  
-  const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
-  if(sentences.length <= 2) { document.getElementById('sum-output').value = text; return; }
-  
-  const words = text.toLowerCase().match(/\\b[a-záàâãéèêíïóôõöúçñ]{3,}\\b/g) || [];
+  const input = document.getElementById('sum-input').value.trim();
+  const output = document.getElementById('sum-output');
+  if (!input) { output.value = 'Cole um texto para gerar o resumo.'; return; }
+  const sentences = input.match(/[^.!?]+(?:[.!?]+|$)/g) || [input];
+  if (sentences.length <= 2) { output.value = input; return; }
+  const stopWords = new Set(['a','o','e','de','da','do','das','dos','em','um','uma','para','com','por','no','na','nos','nas','que','é','como','mas','ao','aos','à','às','the','and','is','in','to','of','for','on','with','as','at','by','an','be','this','that','from','or','it','are','was']);
+  const words = input.toLocaleLowerCase('pt-BR').match(/\\b[a-záàâãéèêíïóôõöúçñ]{3,}\\b/g) || [];
   const freq = {};
-  words.forEach(w => freq[w] = (freq[w]||0)+1);
-  
-  const scoredSentences = sentences.map((s, i) => {
-    let score = 0;
-    const sWords = s.toLowerCase().match(/\\b[a-záàâãéèêíïóôõöúçñ]{3,}\\b/g) || [];
-    sWords.forEach(w => score += freq[w] || 0);
-    return { sentence: s.trim(), score, index: i };
+  words.forEach(word => { if (!stopWords.has(word)) freq[word] = (freq[word] || 0) + 1; });
+  const scored = sentences.map((sentence, index) => {
+    const tokens = sentence.toLocaleLowerCase('pt-BR').match(/\\b[a-záàâãéèêíïóôõöúçñ]{3,}\\b/g) || [];
+    const meaningful = tokens.filter(word => !stopWords.has(word));
+    const score = meaningful.reduce((sum, word) => sum + (freq[word] || 0), 0) / Math.max(1, meaningful.length);
+    return { sentence: sentence.trim(), score, index };
   });
-  
-  scoredSentences.sort((a,b) => b.score - a.score);
-  const numSentences = Math.max(1, Math.min(3, Math.floor(sentences.length / 3)));
-  const top = scoredSentences.slice(0, numSentences).sort((a,b) => a.index - b.index);
-  
-  document.getElementById('sum-output').value = top.map(t => t.sentence).join(' ');
+  const count = Math.max(1, Math.min(5, Math.ceil(sentences.length * 0.25)));
+  output.value = scored.sort((a, b) => b.score - a.score).slice(0, count).sort((a, b) => a.index - b.index).map(item => item.sentence).join(' ');
 }
 <\/script>
 `),
@@ -2186,88 +2197,89 @@ fileInput.addEventListener('change', (e) => {
 });
 
 async function handleFile(file) {
+  if (!file) return;
   const ext = file.name.split('.').pop().toLowerCase();
   statusDiv.textContent = '⏳ Processando ' + file.name + '...';
 
-  if (ext === 'docx') {
-    const arrayBuffer = await file.arrayBuffer();
-    mammoth.convertToHtml({arrayBuffer: arrayBuffer})
-      .then(async function(result) {
-        const html = result.value;
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = html;
-        tempDiv.style.padding = '40px';
-        tempDiv.style.fontFamily = 'Arial, sans-serif';
-        tempDiv.style.color = '#000';
-        tempDiv.style.background = '#fff';
-        tempDiv.style.width = '800px';
-        tempDiv.style.position = 'fixed';
-        tempDiv.style.left = '-9999px'; 
-        
-        document.body.appendChild(tempDiv);
-        
-        try {
-          const canvas = await html2canvas(tempDiv, { scale: 2 });
-          const imgData = canvas.toDataURL('image/png');
-          const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF('p', 'mm', 'a4');
-          
-          const pdfWidth = pdf.internal.pageSize.getWidth();
-          const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-          
-          pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-          pdf.save(file.name.replace('.docx', '.pdf'));
-          
-          statusDiv.innerHTML = '✅ <span style="color:#22c55e;">Word convertido para PDF com sucesso!</span>';
-        } catch(err) {
-          statusDiv.innerHTML = '❌ Erro ao gerar PDF: ' + err.message;
-        } finally {
-          document.body.removeChild(tempDiv);
-        }
-      })
-      .catch(err => { statusDiv.innerHTML = '❌ Erro ao ler Word: ' + err.message; });
-  } 
-  else if (ext === 'pdf') {
-    const arrayBuffer = await file.arrayBuffer();
-    const pdfjsLib = window['pdfjs-dist/build/pdf'];
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    
-    try {
-      const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
-      let fullText = '';
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const textContent = await page.getTextContent();
-        const pageText = textContent.items.map(item => item.str).join(' ');
-        fullText += pageText + '\n\n';
+  try {
+    if (ext === 'docx') {
+      if (!window.mammoth || !window.html2canvas || !window.jspdf) {
+        throw new Error('Uma biblioteca necessária não carregou. Atualize a página e tente novamente.');
       }
-      
+      const result = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = result.value;
+      tempDiv.style.cssText = 'padding:40px;font-family:Arial,sans-serif;color:#000;background:#fff;width:800px;position:fixed;left:-10000px;top:0;';
+      document.body.appendChild(tempDiv);
+      try {
+        const canvas = await html2canvas(tempDiv, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+        const jsPDF = window.jspdf.jsPDF;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const sourcePageHeight = Math.floor(canvas.width * pageHeight / pageWidth);
+        let page = 0;
+        for (let y = 0; y < canvas.height; y += sourcePageHeight) {
+          const sliceHeight = Math.min(sourcePageHeight, canvas.height - y);
+          const pageCanvas = document.createElement('canvas');
+          pageCanvas.width = canvas.width;
+          pageCanvas.height = sliceHeight;
+          pageCanvas.getContext('2d').drawImage(canvas, 0, y, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
+          if (page > 0) pdf.addPage();
+          const image = pageCanvas.toDataURL('image/jpeg', 0.92);
+          const renderedHeight = sliceHeight * pageWidth / canvas.width;
+          pdf.addImage(image, 'JPEG', 0, 0, pageWidth, renderedHeight, undefined, 'FAST');
+          page++;
+        }
+        pdf.save(file.name.replace(/\.docx$/i, '.pdf'));
+      } finally {
+        tempDiv.remove();
+      }
+      statusDiv.innerHTML = '✅ <span style="color:#22c55e;">Word convertido para PDF. Confira a paginação e a formatação do documento.</span>';
+      return;
+    }
+
+    if (ext === 'pdf') {
+      const pdfjsLib = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
+      if (!pdfjsLib || !window.docx) {
+        throw new Error('PDF.js ou a biblioteca DOCX não carregou. Atualize a página e tente novamente.');
+      }
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
       const { Document, Packer, Paragraph, TextRun } = window.docx;
-      const doc = new Document({
-        sections: [{
-          properties: {},
-          children: fullText.split('\n').map(line => 
-            new Paragraph({
-              children: [new TextRun(line)]
-            })
-          )
-        }]
-      });
-      
+      const children = [];
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        const page = await pdf.getPage(pageNumber);
+        const content = await page.getTextContent();
+        const lines = [];
+        content.items.forEach(item => {
+          const y = item.transform ? Math.round(item.transform[5] / 3) * 3 : 0;
+          let line = lines.find(entry => Math.abs(entry.y - y) <= 3);
+          if (!line) { line = { y, x: item.transform ? item.transform[4] : 0, parts: [] }; lines.push(line); }
+          line.parts.push({ x: item.transform ? item.transform[4] : 0, text: item.str || '' });
+        });
+        lines.sort((a, b) => b.y - a.y);
+        lines.forEach(line => {
+          line.parts.sort((a, b) => a.x - b.x);
+          const value = line.parts.map(part => part.text).join(' ').trim();
+          if (value) children.push(new Paragraph({ children: [new TextRun(value)] }));
+        });
+        if (pageNumber < pdf.numPages) children.push(new Paragraph({ children: [new TextRun('')], pageBreakBefore: true }));
+      }
+      const doc = new Document({ sections: [{ children }] });
       const blob = await Packer.toBlob(doc);
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = file.name.replace('.pdf', '.docx');
-      a.click();
-      URL.revokeObjectURL(url);
-      
-      statusDiv.innerHTML = '✅ <span style="color:#22c55e;">PDF convertido para Word com sucesso!</span>';
-    } catch(err) {
-      statusDiv.innerHTML = '❌ Erro ao ler PDF: ' + err.message;
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = file.name.replace(/\.pdf$/i, '.docx');
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      statusDiv.innerHTML = '✅ <span style="color:#22c55e;">Texto do PDF exportado para Word. A conversão preserva o texto extraível, não o layout original; PDFs digitalizados podem exigir OCR.</span>';
+      return;
     }
-  } else {
-    statusDiv.innerHTML = '❌ Formato não suportado. Use .docx ou .pdf';
+    throw new Error('Formato não suportado. Selecione um arquivo .docx ou .pdf.');
+  } catch (err) {
+    statusDiv.textContent = '❌ ' + (err && err.message ? err.message : 'Não foi possível converter o arquivo.');
   }
 }
 <\/script>
@@ -2277,36 +2289,71 @@ async function handleFile(file) {
 <div style="display:flex;flex-direction:column;gap:16px;">
   <label>Selecione um arquivo .xlsx ou .csv:</label>
   <input type="file" id="excel-input" accept=".xlsx, .xls, .csv" style="padding:10px;border:1px dashed rgba(0,212,255,0.4);border-radius:8px;background:rgba(7,11,20,0.6);color:#e4e7eb;cursor:pointer;">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" id="excel-download" style="display:none;">⬇️ Baixar HTML</button>
+    <button type="button" id="excel-copy" style="display:none;background:linear-gradient(135deg,#a855f7,#6366f1);">📋 Copiar HTML</button>
+  </div>
+  <p id="excel-status" style="font-size:12px;color:#b0b8c8;min-height:18px;"></p>
   <div id="excel-preview" style="max-height:300px;overflow:auto;background:#fff;color:#000;border-radius:8px;display:none;"></div>
 </div>
 <script>
-document.getElementById('excel-input').addEventListener('change', function(e) {
-  const file = e.target.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = function(evt) {
-    const data = new Uint8Array(evt.target.result);
-    const workbook = XLSX.read(data, {type: 'array'});
-    const firstSheetName = workbook.SheetNames[0];
-    const worksheet = workbook.Sheets[firstSheetName];
-    const html = XLSX.utils.sheet_to_html(worksheet);
-    
-    const div = document.getElementById('excel-preview');
-    div.innerHTML = html;
-    div.style.display = 'block';
-    
-    const table = div.querySelector('table');
-    if(table) {
-      table.style.width = '100%';
-      table.style.borderCollapse = 'collapse';
-      table.querySelectorAll('td, th').forEach(cell => {
-        cell.style.border = '1px solid #ccc';
-        cell.style.padding = '6px';
-      });
-    }
-  };
-  reader.readAsArrayBuffer(file);
-});
+(function(){
+  const input = document.getElementById('excel-input');
+  const preview = document.getElementById('excel-preview');
+  const status = document.getElementById('excel-status');
+  const download = document.getElementById('excel-download');
+  const copy = document.getElementById('excel-copy');
+  let htmlDocument = '';
+  input.addEventListener('change', function(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      try {
+        if (!window.XLSX) throw new Error('A biblioteca de planilhas não carregou. Atualize a página.');
+        const workbook = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
+        const firstSheetName = workbook.SheetNames[0];
+        if (!firstSheetName) throw new Error('A planilha não contém abas com dados.');
+        const worksheet = workbook.Sheets[firstSheetName];
+        const tableHtml = XLSX.utils.sheet_to_html(worksheet);
+        htmlDocument = '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>' +
+          file.name.replace(/[&<>"]/g, '') + '</title><style>body{font-family:Arial,sans-serif;padding:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px;text-align:left}</style><body>' +
+          tableHtml + '</body></html>';
+        preview.innerHTML = tableHtml;
+        preview.style.display = 'block';
+        const table = preview.querySelector('table');
+        if (table) {
+          table.style.width = '100%';
+          table.style.borderCollapse = 'collapse';
+          table.querySelectorAll('td, th').forEach(cell => {
+            cell.style.border = '1px solid #ccc';
+            cell.style.padding = '6px';
+          });
+        }
+        download.style.display = copy.style.display = 'inline-block';
+        status.textContent = '✓ Aba "' + firstSheetName + '" carregada. Você pode baixar ou copiar o HTML.';
+      } catch (err) {
+        htmlDocument = '';
+        preview.style.display = 'none';
+        download.style.display = copy.style.display = 'none';
+        status.textContent = '❌ ' + err.message;
+      }
+    };
+    reader.onerror = () => { status.textContent = '❌ Não foi possível ler o arquivo.'; };
+    reader.readAsArrayBuffer(file);
+  });
+  download.addEventListener('click', () => {
+    if (!htmlDocument) return;
+    const url = URL.createObjectURL(new Blob([htmlDocument], { type: 'text/html;charset=utf-8' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'planilha-convertida.html'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  copy.addEventListener('click', async () => {
+    if (!htmlDocument) return;
+    try { await navigator.clipboard.writeText(htmlDocument); status.textContent = '✓ HTML copiado.'; }
+    catch (err) { status.textContent = '❌ O navegador bloqueou a cópia. Use Baixar HTML.'; }
+  });
+})();
 <\/script>
 `),
 
@@ -2319,17 +2366,33 @@ document.getElementById('excel-input').addEventListener('change', function(e) {
   <textarea id="em-out" readonly rows="3" style="margin-top:10px;"></textarea>
 </div>
 <script>
-function genEmail() {
-  const to = document.getElementById('em-to').value;
-  const sub = encodeURIComponent(document.getElementById('em-sub').value);
-  const body = encodeURIComponent(document.getElementById('em-body').value);
-  const link = 'mailto:' + to + '?subject=' + sub + '&body=' + body;
-  
+async function genEmail() {
+  const toInput = document.getElementById('em-to');
+  const to = toInput.value.trim();
   const out = document.getElementById('em-out');
+  if (to && !toInput.checkValidity()) {
+    toInput.reportValidity();
+    return;
+  }
+  const params = new URLSearchParams();
+  const subject = document.getElementById('em-sub').value;
+  const body = document.getElementById('em-body').value;
+  if (subject) params.set('subject', subject);
+  if (body) params.set('body', body);
+  const link = 'mailto:' + to + (params.toString() ? '?' + params.toString() : '');
   out.value = link;
-  out.select();
-  document.execCommand('copy');
-  alert('Link mailto copiado para a área de transferência!');
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(link);
+    } else {
+      out.focus(); out.select();
+      if (!document.execCommand('copy')) throw new Error('Cópia bloqueada');
+    }
+    alert('Link mailto gerado e copiado. Abra-o para iniciar o aplicativo de e-mail.');
+  } catch (err) {
+    out.focus(); out.select();
+    alert('Link gerado. A cópia automática foi bloqueada; copie o texto selecionado.');
+  }
 }
 <\/script>
 `),
