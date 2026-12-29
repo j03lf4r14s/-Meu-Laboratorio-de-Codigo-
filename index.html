@@ -194,6 +194,14 @@ h1{font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:10px;le
 .net-table td:nth-child(1) { color: var(--accent); font-weight: 600; }
 .net-table td:nth-child(3), .net-table td:nth-child(4) { text-align: right; }
 .net-table tr:last-child td { border-bottom: none; }
+
+/* MENU RECOLHIDO: todas as áreas acompanham a largura disponível */
+@media(min-width:701px){
+ body.lab-sidebar-collapsed .lab-sidebar{width:76px!important;padding:20px 10px!important}
+ body.lab-sidebar-collapsed .lab-topbar,body.lab-sidebar-collapsed .lab-dashboard,body.lab-sidebar-collapsed .lab-settings{left:76px!important}
+ body.lab-sidebar-collapsed .lab-workspace-open .container{left:76px!important;right:0!important;width:auto!important}
+ body.lab-sidebar-collapsed .lab-workspace-open .editor-pane,body.lab-sidebar-collapsed .lab-workspace-open .output-pane{min-width:0!important}
+}
 </style>
 
 <style id="lab-modern-ui">
