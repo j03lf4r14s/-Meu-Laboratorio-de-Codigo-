@@ -2570,7 +2570,7 @@ updateSavedBadge();
   const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
   const closeMenu=()=>{q("#lab-sidebar").classList.remove("open");q("#lab-mobile-backdrop").classList.remove("show")};
   function renderMeta(){
-    q(".lab-fav").forEach(b=>{const on=favorites.includes(b.dataset.fav);b.classList.toggle("on",on);b.textContent=on?"★":"☆"});
+    qa(".lab-fav").forEach(b=>{const on=favorites.includes(b.dataset.fav);b.classList.toggle("on",on);b.textContent=on?"★":"☆"});
     q("#lab-fav-count").textContent=favorites.length;
     const saved=typeof savedItems!=="undefined"&&Array.isArray(savedItems)?savedItems.length:0;q("#lab-project-count").textContent=saved;
     const favBox=q("#lab-favorites-list");favBox.innerHTML="";
@@ -2582,12 +2582,12 @@ updateSavedBadge();
     if(!recent.length)recentBox.innerHTML='<div class="lab-empty">As ferramentas abertas aparecerão aqui.</div>';
     recent.forEach(id=>{const c=cards.find(x=>x.dataset.tool===id);if(!c)return;const b=document.createElement("button");b.innerHTML='<span>◷</span><strong>'+c.dataset.title+'</strong><span>Abrir →</span>';b.addEventListener("click",()=>openView(id));recentBox.appendChild(b)});
   }
-  function filterCards(q){const v=(q||"").trim().toLowerCase();q(".lab-tool-card").forEach(c=>{c.style.display=(!v||(c.dataset.title+" "+c.dataset.desc+" "+c.textContent).toLowerCase().includes(v))?"flex":"none"})}
+  function filterCards(query){const v=(query||"").trim().toLowerCase();qa(".lab-tool-card").forEach(c=>{c.style.display=(!v||(c.dataset.title+" "+c.dataset.desc+" "+c.textContent).toLowerCase().includes(v))?"flex":"none"})}
   function openView(view){
     if(!names[view])return;
     closeMenu();
     q("#lab-breadcrumb").textContent=names[view];
-    q(".lab-nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+    qa(".lab-nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
     if(view==="home"){document.body.classList.remove("lab-workspace-open");q("#lab-dashboard").hidden=false;q("#lab-settings").hidden=true;return}
     if(view==="settings"){document.body.classList.remove("lab-workspace-open");q("#lab-dashboard").hidden=true;q("#lab-settings").hidden=false;return}
     q("#lab-dashboard").hidden=true;q("#lab-settings").hidden=true;
@@ -2597,15 +2597,15 @@ updateSavedBadge();
     recent=[view,...recent.filter(x=>x!==view)].slice(0,5);save(keys.recent,recent);renderMeta();
     setTimeout(()=>{if(typeof editor!=="undefined"&&editor&&typeof editor.layout==="function")editor.layout()},120);
   }
-  q(".lab-nav button").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.view)));
-  q(".lab-tool-card").forEach(c=>{
+  qa(".lab-nav button").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.view)));
+  qa(".lab-tool-card").forEach(c=>{
     c.addEventListener("click",e=>{if(e.target.closest(".lab-fav"))return;openView(c.dataset.tool)});
     c.querySelector(".lab-fav").addEventListener("click",e=>{e.stopPropagation();const id=e.currentTarget.dataset.fav;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];save(keys.favorites,favorites);renderMeta();toast(favorites.includes(id)?"Adicionada aos favoritos":"Removida dos favoritos")});
   });
   q("#lab-menu-toggle").addEventListener("click",()=>{q("#lab-sidebar").classList.toggle("open");q("#lab-mobile-backdrop").classList.toggle("show")});
   q("#lab-mobile-backdrop").addEventListener("click",closeMenu);
   q("#lab-dashboard-search").addEventListener("input",e=>filterCards(e.target.value));
-  q("#lab-global-search").addEventListener("input",e=>{const q=e.target.value;openView("home");q("#lab-dashboard-search").value=q;filterCards(q);q("#lab-dashboard-search").focus()});
+  q("#lab-global-search").addEventListener("input",e=>{const query=e.target.value;openView("home");q("#lab-dashboard-search").value=query;filterCards(query);q("#lab-dashboard-search").focus()});
   q("#lab-dashboard-search").addEventListener("keydown",e=>{if(e.key==="Enter"){const c=qa(".lab-tool-card").find(x=>x.style.display!=="none");if(c)openView(c.dataset.tool)}});
   q("#lab-date").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"});
   q("#lab-compact-toggle").addEventListener("click",()=>{document.body.classList.toggle("lab-compact");prefs.compact=document.body.classList.contains("lab-compact");save(keys.prefs,prefs);toast("Preferência de cartões atualizada")});
