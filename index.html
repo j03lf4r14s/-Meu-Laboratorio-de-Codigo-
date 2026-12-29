@@ -3125,26 +3125,26 @@ updateSavedBadge();
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  function fallbackFormat(src,lang){
   if(lang==="json")return JSON.stringify(JSON.parse(src),null,2);
-  if(lang==="html")return src.replace(/>\\s*</g,">\\n<").replace(/>\\s*([^<\\n][^<]*)</g,">\\n  $1\\n<").trim();
-  if(lang==="css")return src.replace(/\\s*\\{\\s*/g," {\\n  ").replace(/;\\s*/g,";\\n  ").replace(/\\s*}\\s*/g,"\\n}\\n").replace(/\\n  \\n/g,"\\n").trim();
+  if(lang==="html")return src.replace(/>\s*</g,">\n<").replace(/>\s*([^<\n][^<]*)</g,">\n  $1\n<").trim();
+  if(lang==="css")return src.replace(/\s*\{\s*/g," {\n  ").replace(/;\s*/g,";\n  ").replace(/\s*}\s*/g,"\n}\n").replace(/\n  \n/g,"\n").trim();
   if(lang==="js"){
    let out="",indent=0,quote="",escape=false,line=false,block=false;
    const pad=()=> "  ".repeat(Math.max(0,indent));
    for(let i=0;i<src.length;i++){
     const ch=src[i],next=src[i+1];
-    if(line){out+=ch;if(ch==="\\n"){line=false;out+=pad();}continue;}
+    if(line){out+=ch;if(ch==="\n"){line=false;out+=pad();}continue;}
     if(block){out+=ch;if(ch==="*"&&next==="/"){out+="/";i++;block=false;}continue;}
-    if(quote){out+=ch;if(escape)escape=false;else if(ch==="\\\\")escape=true;else if(ch===quote)quote="";continue;}
+    if(quote){out+=ch;if(escape)escape=false;else if(ch==="\\")escape=true;else if(ch===quote)quote="";continue;}
     if(ch==="/"&&next==="/"){out+="//";i++;line=true;continue;}
     if(ch==="/"&&next==="*"){out+="/*";i++;block=true;continue;}
     if(ch==="'"||ch==='"'||ch==="\x60"){quote=ch;out+=ch;continue;}
-    if(ch==="{"){out=out.trimEnd()+" {\\n";indent++;out+=pad();}
-    else if(ch==="}"){out=out.trimEnd()+"\\n";indent=Math.max(0,indent-1);out+=pad()+"}";if(next!==";"&&next!==")"&&next!==","&&next!=="]")out+="\\n"+pad();}
-    else if(ch===";"){out+=";\\n"+pad();}
-    else if(ch==="\\n"||ch==="\\r"){if(out&&!out.endsWith("\\n"))out+="\\n"+pad();}
+    if(ch==="{"){out=out.trimEnd()+" {\n";indent++;out+=pad();}
+    else if(ch==="}"){out=out.trimEnd()+"\n";indent=Math.max(0,indent-1);out+=pad()+"}";if(next!==";"&&next!==")"&&next!==","&&next!=="]")out+="\n"+pad();}
+    else if(ch===";"){out+=";\n"+pad();}
+    else if(ch==="\n"||ch==="\r"){if(out&&!out.endsWith("\n"))out+="\n"+pad();}
     else out+=ch;
    }
-   return out.split("\\n").map(x=>x.trimEnd()).join("\\n").trim();
+   return out.split("\n").map(x=>x.trimEnd()).join("\n").trim();
   }
   throw new Error("Linguagem não suportada.");
  }
@@ -3164,8 +3164,8 @@ updateSavedBadge();
    if(!src.trim())throw Error("Insira o código que deseja minificar.");
    let result;
    if(lang==="json")result=JSON.stringify(JSON.parse(src));
-   else if(lang==="html")result=src.replace(/<!--[\\s\\S]*?-->/g,"").replace(/>\\s+</g,"><").trim();
-   else if(lang==="css")result=src.replace(/\\/\\*[\\s\\S]*?\\*\\//g,"").replace(/\\s*([{}:;,])\\s*/g,"$1").replace(/\\s+/g," ").trim();
+   else if(lang==="html")result=src.replace(/<!--[\s\S]*?-->/g,"").replace(/>\s+</g,"><").trim();
+   else if(lang==="css")result=src.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\s*([{}:;,])\s*/g,"$1").replace(/\s+/g," ").trim();
    else if(lang==="js"&&window.Terser){const min=await window.Terser.minify(src);if(min.error)throw min.error;result=min.code;}
    else throw Error("Minificador JavaScript indisponível. Tente novamente com a conexão ativa.");
    $("dev-format-output").value=result;setStatus("dev-format-status","Minificação concluída.");
@@ -3184,8 +3184,8 @@ updateSavedBadge();
    if(quoted){if(ch==='"'&&next==='"'){field+='"';i++;}else if(ch==='"')quoted=false;else field+=ch;}
    else if(ch==='"'&&field==="")quoted=true;
    else if(ch===","){row.push(field);field="";}
-   else if(ch==="\\n"){row.push(field);rows.push(row);row=[];field="";}
-   else if(ch!=="\\r")field+=ch;
+   else if(ch==="\n"){row.push(field);rows.push(row);row=[];field="";}
+   else if(ch!=="\r")field+=ch;
   }
   if(quoted)throw Error("CSV inválido: aspas sem fechamento.");
   if(field!==""||row.length){row.push(field);rows.push(row);}
@@ -3194,8 +3194,8 @@ updateSavedBadge();
  function jsonToCSV(data){
   if(!Array.isArray(data)||!data.length||typeof data[0]!=="object"||data[0]===null)throw Error("Para JSON → CSV, informe uma lista de objetos.");
   const keys=[...new Set(data.flatMap(o=>Object.keys(o)))];
-  const cell=v=>{const s=typeof v==="object"&&v!==null?JSON.stringify(v):String(v??"");return /[",\\n\\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
-  return [keys.map(cell).join(","),...data.map(o=>keys.map(k=>cell(o[k])).join(","))].join("\\n");
+  const cell=v=>{const s=typeof v==="object"&&v!==null?JSON.stringify(v):String(v??"");return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+  return [keys.map(cell).join(","),...data.map(o=>keys.map(k=>cell(o[k])).join(","))].join("\n");
  }
  function csvToJSON(src){const rows=parseCSV(src);if(!rows.length)throw Error("CSV vazio.");const headers=rows.shift();if(new Set(headers).size!==headers.length)throw Error("CSV possui cabeçalhos repetidos.");return rows.filter(r=>r.some(x=>x!=="")).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])));}
  function xmlNode(node){const children=[...node.children];if(!children.length)return node.textContent;const obj={};children.forEach(ch=>{const v=xmlNode(ch);if(Object.prototype.hasOwnProperty.call(obj,ch.tagName)){if(!Array.isArray(obj[ch.tagName]))obj[ch.tagName]=[obj[ch.tagName]];obj[ch.tagName].push(v);}else obj[ch.tagName]=v;});return obj;}
@@ -3207,14 +3207,14 @@ updateSavedBadge();
    if(mode==="json-validate")result=JSON.stringify(JSON.parse(src),null,2);
    else if(mode==="json-csv")result=jsonToCSV(JSON.parse(src));
    else if(mode==="csv-json")result=JSON.stringify(csvToJSON(src),null,2);
-   else if(mode==="xml-validate"||mode==="xml-json"){const doc=new DOMParser().parseFromString(src,"application/xml"),err=doc.querySelector("parsererror");if(err)throw Error("XML inválido: "+err.textContent.slice(0,200));result=mode==="xml-validate"?new XMLSerializer().serializeToString(doc).replace(/></g,">\\n<"):JSON.stringify({[doc.documentElement.tagName]:xmlNode(doc.documentElement)},null,2);}
-   else if(mode==="json-xml"){const data=JSON.parse(src);if(data===null||typeof data!=="object"||Array.isArray(data))throw Error("JSON → XML exige um objeto JSON na raiz.");result='<?xml version="1.0" encoding="UTF-8"?>\\n<root>'+jsonXML(data,"item")+'</root>';}
+   else if(mode==="xml-validate"||mode==="xml-json"){const doc=new DOMParser().parseFromString(src,"application/xml"),err=doc.querySelector("parsererror");if(err)throw Error("XML inválido: "+err.textContent.slice(0,200));result=mode==="xml-validate"?new XMLSerializer().serializeToString(doc).replace(/></g,">\n<"):JSON.stringify({[doc.documentElement.tagName]:xmlNode(doc.documentElement)},null,2);}
+   else if(mode==="json-xml"){const data=JSON.parse(src);if(data===null||typeof data!=="object"||Array.isArray(data))throw Error("JSON → XML exige um objeto JSON na raiz.");result='<?xml version="1.0" encoding="UTF-8"?>\n<root>'+jsonXML(data,"item")+'</root>';}
    else throw Error("Operação não reconhecida.");
    $("dev-data-output").value=result;setStatus("dev-data-status","Operação concluída com sucesso.");
   }catch(e){$("dev-data-output").value="";setStatus("dev-data-status",e.message||"Falha ao processar os dados.",true);}
  });
  bind("dev-diff-run","click",()=>{
-  const a=$("dev-diff-a").value.split("\\n"),b=$("dev-diff-b").value.split("\\n"),out=$("dev-diff-result");out.replaceChildren();let changes=0;
+  const a=$("dev-diff-a").value.split("\n"),b=$("dev-diff-b").value.split("\n"),out=$("dev-diff-result");out.replaceChildren();let changes=0;
   for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i]===b[i])continue;changes++;if(a[i]!==undefined){const old=document.createElement("div");old.className="dev-diff-removed";old.textContent="- "+a[i];out.append(old);}if(b[i]!==undefined){const neu=document.createElement("div");neu.className="dev-diff-added";neu.textContent="+ "+b[i];out.append(neu);}}
   if(!changes)out.textContent="Nenhuma diferença encontrada.";else{const note=document.createElement("div");note.textContent=changes+" posição(ões) de linha diferente(s). Comparação simples linha a linha.";out.prepend(note);}
  });
