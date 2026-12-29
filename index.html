@@ -751,43 +751,7 @@ const samples = {
     html: `<!DOCTYPE html>\n<html><head><style>\nbody{font-family:'Inter',sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:linear-gradient(135deg,#0a0e1a,#141a2e);color:#e4e7eb}\n.card{background:rgba(20,26,46,0.8);padding:2rem;border-radius:16px;border:1px solid rgba(0,212,255,0.3);box-shadow:0 0 40px rgba(0,212,255,0.2);text-align:center}\nh2{background:linear-gradient(135deg,#00d4ff,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-top:0}\nbutton{background:linear-gradient(135deg,#00d4ff,#6366f1);color:#fff;border:none;padding:10px 24px;border-radius:8px;cursor:pointer;font-weight:600}\n</style></head><body><div class="card"><h2>Olá, Mundo!</h2><p>Preview em tempo real.</p><button onclick="alert('Funciona!')">Clique</button></div>
 
 
-<script id="lab-html-workspace-controls">
-(function(){
- const q=s=>document.querySelector(s);
- const split=q("#lab-html-splitter"), editorPane=q(".editor-pane"), outputPane=q(".output-pane"), container=q(".lab-workspace-open .container")||q(".container");
- if(!split||!editorPane||!outputPane)return;
- let fontSize=14,dragging=false;
- try{fontSize=Number(localStorage.getItem("lab_html_font_size"))||14}catch(e){}
- function setWidth(value){
-  const host=editorPane.parentElement;const rect=host.getBoundingClientRect();
-  const pct=Math.max(28,Math.min(72,value));
-  document.body.style.setProperty("--lab-editor-width",pct+"%");
-  document.body.style.setProperty("--lab-output-width",(100-pct)+"%");
-  try{localStorage.setItem("lab_html_split_width",String(pct))}catch(e){}
-  if(typeof editor!=="undefined"&&editor&&editor.layout)editor.layout();
- }
- let initial=50;try{initial=Number(localStorage.getItem("lab_html_split_width"))||50}catch(e){}
- setWidth(initial);
- function setFont(n){
-  fontSize=Math.max(10,Math.min(28,n));
-  const out=q("#lab-font-size");if(out)out.textContent=fontSize+"px";
-  try{localStorage.setItem("lab_html_font_size",String(fontSize))}catch(e){}
-  if(typeof editor!=="undefined"&&editor&&editor.updateOptions)editor.updateOptions({fontSize});
- }
- setFont(fontSize);
- q("#lab-font-up")?.addEventListener("click",()=>setFont(fontSize+1));
- q("#lab-font-down")?.addEventListener("click",()=>setFont(fontSize-1));
- q("#lab-editor-reset")?.addEventListener("click",()=>{setWidth(50);setFont(14)});
- split.addEventListener("pointerdown",e=>{if(innerWidth<=700)return;dragging=true;split.setPointerCapture(e.pointerId);e.preventDefault()});
- split.addEventListener("pointermove",e=>{if(!dragging)return;const r=split.parentElement.getBoundingClientRect();setWidth(((e.clientX-r.left)/r.width)*100)});
- split.addEventListener("pointerup",()=>{dragging=false});
- split.addEventListener("pointercancel",()=>{dragging=false});
- split.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();let w=parseFloat(getComputedStyle(document.body).getPropertyValue("--lab-editor-width"))||50;setWidth(w+(e.key==="ArrowRight"?3:-3))}});
- window.addEventListener("resize",()=>{if(typeof editor!=="undefined"&&editor&&editor.layout)editor.layout()});
- const originalOpen=window.labOpenView;
- if(typeof originalOpen==="function")window.labOpenView=function(view){originalOpen(view);if(view==="html"){setTimeout(()=>{setWidth(initial);setFont(fontSize);if(typeof editor!=="undefined"&&editor&&editor.layout)editor.layout()},100)}};
-})();
-</script>
+
 </body></html>`,
     python: `import sys\ndef greet(name):\n    return f"Olá, {name}!"\nprint(greet("Desenvolvedor"))\nprint(f"Python: {sys.version}")`
 };
@@ -2719,6 +2683,102 @@ updateSavedBadge();
   window.addEventListener("storage",renderMeta);
 })();
 
+</script>
+<script id="lab-html-workspace-controls">
+(function(){
+  const q = (s) => document.querySelector(s);
+  const split = q("#lab-html-splitter");
+  const editorPane = q(".editor-pane");
+  const outputPane = q(".output-pane");
+  if (!split || !editorPane || !outputPane) return;
+
+  let fontSize = 14;
+  let dragging = false;
+  try {
+    fontSize = Number(localStorage.getItem("lab_html_font_size")) || 14;
+  } catch (e) {}
+
+  function setWidth(value) {
+    const pct = Math.max(28, Math.min(72, Number(value) || 50));
+    document.body.style.setProperty("--lab-editor-width", pct + "%");
+    document.body.style.setProperty("--lab-output-width", (100 - pct) + "%");
+    try { localStorage.setItem("lab_html_split_width", String(pct)); } catch (e) {}
+    if (typeof editor !== "undefined" && editor && typeof editor.layout === "function") editor.layout();
+  }
+
+  let initial = 50;
+  try { initial = Number(localStorage.getItem("lab_html_split_width")) || 50; } catch (e) {}
+  setWidth(initial);
+
+  function setFont(value) {
+    fontSize = Math.max(10, Math.min(28, Number(value) || 14));
+    const output = q("#lab-font-size");
+    if (output) output.textContent = fontSize + "px";
+    try { localStorage.setItem("lab_html_font_size", String(fontSize)); } catch (e) {}
+    if (typeof editor !== "undefined" && editor && typeof editor.updateOptions === "function") {
+      editor.updateOptions({ fontSize });
+      editor.layout();
+    }
+  }
+  setFont(fontSize);
+
+  q("#lab-font-up")?.addEventListener("click", () => setFont(fontSize + 1));
+  q("#lab-font-down")?.addEventListener("click", () => setFont(fontSize - 1));
+  q("#lab-editor-reset")?.addEventListener("click", () => { setWidth(50); setFont(14); });
+
+  split.addEventListener("pointerdown", (event) => {
+    if (window.innerWidth <= 700) return;
+    dragging = true;
+    split.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  split.addEventListener("pointermove", (event) => {
+    if (!dragging) return;
+    const rect = split.parentElement.getBoundingClientRect();
+    if (rect.width) setWidth(((event.clientX - rect.left) / rect.width) * 100);
+  });
+  const stopDragging = () => { dragging = false; };
+  split.addEventListener("pointerup", stopDragging);
+  split.addEventListener("pointercancel", stopDragging);
+  split.addEventListener("lostpointercapture", stopDragging);
+  split.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const current = parseFloat(getComputedStyle(document.body).getPropertyValue("--lab-editor-width")) || 50;
+    setWidth(current + (event.key === "ArrowRight" ? 3 : -3));
+  });
+
+  window.addEventListener("resize", () => {
+    if (typeof editor !== "undefined" && editor && typeof editor.layout === "function") editor.layout();
+  });
+
+  // Monaco é carregado de forma assíncrona; reaplica a preferência assim que estiver pronto.
+  let attempts = 0;
+  const applyWhenReady = () => {
+    if (typeof editor !== "undefined" && editor && typeof editor.updateOptions === "function") {
+      editor.updateOptions({ fontSize });
+      editor.layout();
+      return;
+    }
+    if (++attempts < 80) window.setTimeout(applyWhenReady, 150);
+  };
+  applyWhenReady();
+
+  // O controlador da navegação é declarado antes deste bloco.
+  const originalOpen = window.labOpenView;
+  if (typeof originalOpen === "function") {
+    window.labOpenView = function(view) {
+      originalOpen(view);
+      if (view === "html") {
+        window.setTimeout(() => {
+          setWidth(initial);
+          setFont(fontSize);
+          if (typeof editor !== "undefined" && editor && typeof editor.layout === "function") editor.layout();
+        }, 120);
+      }
+    };
+  }
+})();
 </script>
 </body>
 </html>
