@@ -1,0 +1,12 @@
+{
+  "name": "meu-laboratorio-de-codigo",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Laboratório de código no navegador: editores, geradores e ferramentas para programadores.",
+  "scripts": {
+    "test": "node --test tests/pure.test.js",
+    "check": "node --check js/app.js && node --check js/controller.js && node --check js/workspace.js && node --check js/image-base64.js && node --check js/lib/pure.js && node --check js/devtools/core.js && node --check js/devtools/regex.js && node --check js/devtools/css-lab.js && node --check js/devtools/meta.js && node --check js/devtools/unicode.js && node --check js/devtools/color.js",
+    "serve": "python3 -m http.server 8000 --bind 0.0.0.0"
+  },
+  "license": "UNLICENSED"
+}
