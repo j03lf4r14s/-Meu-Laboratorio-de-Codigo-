@@ -1,0 +1,18 @@
+{
+  "name": "Meu Laboratório de Código",
+  "short_name": "Laboratório",
+  "description": "Aprenda, crie e desenvolva.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "icons": [
+    {
+      "src": "./icons/lab-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
